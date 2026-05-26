@@ -26,10 +26,19 @@ mon_vecteur:
     /* lecture des boutons poussoirs pour acquitter l'interruption niveau périphérique */
     li   t1, REG_PINS_ADDR
     lw   t2, 0(t1)
-    /* blink = ~blink; */
+    /* lire blink */
     la   t1, blink
     lbu  t0, (t1)
-    xori t0, t0, 0xF
+    /* BTN0 (bit 0) → incrémenter, BTN1 (bit 1) → décrémenter */
+    andi t2, t2, 0x3
+    andi t3, t2, 0x1
+    bnez t3, incrementer
+    addi t0, t0, -1
+    j    fin_traitant
+incrementer:
+    addi t0, t0, 1
+fin_traitant:
+    andi t0, t0, 0xF    /* garder sur 4 bits (8 LEDs) */
     sb   t0, (t1)
 
     /* écriture de blink sur les LED
