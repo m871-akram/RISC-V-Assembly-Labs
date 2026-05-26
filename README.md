@@ -1,12 +1,12 @@
 # RISC-V Assembly Learning Project (CEP Platform)
 
-An **academic project** for mastering **RISC-V assembly language** (RV32I/M instruction set) through progressive exercises. This project pairs C implementations with hand-written RISC-V assembly, targeting a custom embedded platform (CEP - Custom Embedded Platform).
+An **academic project** for mastering **RISC-V assembly language** (RV32I/M instruction set) through progressive exercises. This project pairs C implementations with hand-written RISC-V assembly, targeting a CEP - Custom Embedded Platform.
 
 
 
 ##  Project Structure
 
-The project is organized into 5 progressive lab assignments (tp1-tp5), each building on fundamental assembly concepts:
+The project is organized into 5 progressive lab assignments , each building on fundamental assembly concepts:
 
 ### tp1: Basic Arithmetic & Algorithms
 - GCD (PGCD) using Euclid's algorithm
@@ -62,7 +62,7 @@ scp -r <login>@ensipcetu.ensimag.fr:/matieres/3MMCEP/riscv32/ riscv32-cep/
 ./cep.sh build
 ```
 
-### Daily workflow
+### Workflow
 
 ```bash
 # Build a specific exercise
@@ -89,9 +89,6 @@ qemu-system-riscv32 -machine cep -nographic -bios none -kernel pgcd
 > The toolchain path defaults to `~/riscv32-cep/`. Override with:
 > `CEP_TOOLCHAIN=/other/path ./cep.sh run tp1 pgcd`
 
----
-
-##  Quick Start
 
 ### Prerequisites
 
@@ -104,7 +101,7 @@ Set the toolchain path (if not in default location):
 export RVDIR=/path/to/riscv
 ```
 
-### Step-by-Step: Build and Run
+### Build and Run
 
 #### 1. **Navigate to a Lab Directory**
 
