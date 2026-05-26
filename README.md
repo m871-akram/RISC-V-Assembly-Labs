@@ -1,12 +1,12 @@
 # RISC-V Assembly Learning Project (CEP Platform)
 
-An **academic project** for mastering **RISC-V assembly language** (RV32I/M instruction set) through progressive exercises. This project pairs C implementations with hand-written RISC-V assembly, targeting a CEP - Custom Embedded Platform.
+Progressive assembly language labs for RISC-V (RV32I/M) targeting embedded CEP platform. Covers algorithms, data structures, recursion, optimization techniques, and interrupt handling.. This project pairs C implementations with hand-written RISC-V assembly, targeting a CEP - Custom Embedded Platform.
 
 
 
 ##  Project Structure
 
-The project is organized into 5 progressive lab assignments , each building on fundamental assembly concepts:
+The project is organized into 5 progressive labs , each building on fundamental assembly concepts:
 
 ### tp1: Basic Arithmetic & Algorithms
 - GCD (PGCD) using Euclid's algorithm
