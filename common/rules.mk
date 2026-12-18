@@ -4,9 +4,14 @@ $(if ${COMMON},,$(error COMMON doit être défini))
 # Chemins et options pour les outils
 RVDIR ?= /matieres/3MMCEP/riscv
 AS = $(RVDIR)/bin/riscv32-unknown-elf-gcc
-ASFLAGS = -g -c
+# ISA : celle des bibliothèques du cours (libfemto, crt.o, setup.o, compilées
+# en rv32i/rv32im), plus zicsr pour les instructions csr* du tp5. Sans -march,
+# gcc prend son défaut, rv32gc, qui ajoute les instructions compressées (C) et
+# flottantes (F, D).
+ARCH = -march=rv32im_zicsr -mabi=ilp32
+ASFLAGS = -g -c $(ARCH)
 CC = $(AS)
-CFLAGS = -nostdinc -Wall -Wextra -g -std=c99 -mabi=ilp32 -mcmodel=medany -ffunction-sections -fdata-sections -fomit-frame-pointer -I$(RVDIR)/riscv32-unknown-elf/include -I$(RVDIR)/lib/gcc/riscv32-unknown-elf/13.2.0/include
+CFLAGS = -nostdinc -Wall -Wextra -g -std=c99 $(ARCH) -mcmodel=medany -ffunction-sections -fdata-sections -fomit-frame-pointer -I$(RVDIR)/riscv32-unknown-elf/include -I$(RVDIR)/lib/gcc/riscv32-unknown-elf/13.2.0/include
 LD = $(AS)
 LDFLAGS = -L$(RVDIR)/lib -L$(RVDIR)/lib/cep_riscv_no_it -T cep.ld -nostartfiles -nostdlib -static -Wl,--nmagic -Wl,--gc-sections
 # Ajoute le contenu de BADGES_TARGET à BINS, excepté un préfixe terminant par __. Exemple : niv1__foo_bar devient foo_bar
