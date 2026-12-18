@@ -37,12 +37,19 @@ Each fix is its own commit, so you can see a bug again:
 2. run the check, which fails;
 3. restore the fixed file.
 
+These commands overwrite the file. Commit or stash your own changes to it
+first: the first command must print nothing.
+
 ```bash
-c=$(git log -1 --format=%h --grep='^tp3 tri_min:')      # the commit that fixed it
-git show "${c}^:tp3/fct_tri_min.s" > tp3/fct_tri_min.s   # the file as it was before
-./cep.sh check tp3 sort                                  # the check fails
-git checkout -- tp3/fct_tri_min.s                        # back to the fixed version
+git status --short tp3/fct_tri_min.s                                   # nothing: no local changes
+c=$(git log -1 --format=%h --grep='^tp3 tri_min: keep taille-1')       # the commit that fixed it
+git restore --source="${c:?no commit matches}^" -- tp3/fct_tri_min.s   # the file as it was before
+./cep.sh check tp3 sort                                                # the check fails
+git restore -- tp3/fct_tri_min.s                                       # back to the fixed version
 ```
+
+If no commit matches the pattern, the third command stops with
+`c: no commit matches` and changes nothing.
 
 Each entry's **Replay** line gives the three things to change in these
 commands:
@@ -115,7 +122,7 @@ sort check (`checks/sorts.c`) compares the result with `qsort` on:
 The comparison is now the C's strict `<` (`bge t6, t5, skip`). The old `bgt`
 took `<=`, which only made equal values swap for nothing.
 
-**Replay.** `tp3 tri_min:`, `tp3/fct_tri_min.s`, `./cep.sh check tp3 sort`.
+**Replay.** `tp3 tri_min: keep taille-1`, `tp3/fct_tri_min.s`, `./cep.sh check tp3 sort`.
 
 **Takeaway.** List every register you use in the context block, temporaries
 included, and look for two lifetimes sharing one register.
@@ -197,7 +204,7 @@ counts repeat to within a tick from run to run.
 | tri_nain_opt | 4,049,847 | about 405 million |
 | tri_nain_superopt | 2,620,631 | about 262 million |
 
-**Replay.** `tp4 tri_nain_superopt:`, `tp4/fct_tri_nain_superopt.s`,
+**Replay.** `tp4 tri_nain_superopt: t/a registers only`, `tp4/fct_tri_nain_superopt.s`,
 `./cep.sh check tp4 abi sort perf`.
 
 **Takeaway.** In a leaf function, never touch an s-register. In any other
@@ -247,7 +254,7 @@ register's number. `t2` is x7, hence the address `0xbad00007`.
     lw t2, 0(sp)          # ch : t2 n'est pas préservé par l'appel, on le recharge
 ```
 
-**Replay.** `tp3 palin:`, `tp3/fct_palin.s`, `./cep.sh check tp3 abi`.
+**Replay.** `tp3 palin: reload ch`, `tp3/fct_palin.s`, `./cep.sh check tp3 abi`.
 
 **Takeaway.** Draw a line under every call. Above it, a t- or a-register is
 yours; below it, it is not, unless you reloaded it.
@@ -295,7 +302,7 @@ the test sets before each entry, so every path through the handler runs.
 
 **Fix.** The handler works with `t0`-`t2` only.
 
-**Replay.** `tp5 it_incr_decr:`, `tp5/fct_it_incr_decr.s`,
+**Replay.** `tp5 it_incr_decr: no t3`, `tp5/fct_it_incr_decr.s`,
 `./cep.sh check tp5 isr`.
 
 **Takeaway.** In a handler, the save list is the list of registers written,
@@ -345,7 +352,7 @@ header defines.
     addi t0, t0, -1             /* BTN1 */
 ```
 
-**Replay.** `tp5 it_incr_decr:`, `tp5/fct_it_incr_decr.s`,
+**Replay.** `tp5 it_incr_decr: no t3`, `tp5/fct_it_incr_decr.s`,
 `./cep.sh check tp5 btn`.
 
 **Takeaway.** A bit mask is a claim about the hardware. Test it with a known
@@ -429,8 +436,9 @@ returned.
 
 **Replay.**
 
-- `it`: `tp5 it:`, `tp5/fct_it.s`, `./cep.sh check tp5 btn`.
-- The storm: `tp5 timer:`, `tp5/fct_timer.s`, same check.
+- `it`: `tp5 it: claim the button interrupt`, `tp5/fct_it.s`,
+  `./cep.sh check tp5 btn`.
+- The storm: `tp5 timer: read mtime hi/lo/hi`, `tp5/fct_timer.s`, same check.
 
 **Takeaway.** An unacknowledged level interrupt fires again as soon as you
 return. Acknowledge it in two places:
@@ -496,7 +504,8 @@ relire_timer:
     bne  t2, t3, relire_timer
 ```
 
-**Replay.** `tp5 timer:`, `tp5/fct_timer.s`, `./cep.sh check tp5 reveil`.
+**Replay.** `tp5 timer: read mtime hi/lo/hi`, `tp5/fct_timer.s`,
+`./cep.sh check tp5 reveil`.
 
 **Takeaway.** Any value wider than one load can change between the loads.
 
@@ -555,7 +564,7 @@ To see which `crt.o` a program got:
   `csrw mtvec` for tp5's own.
 - Linking with `-Wl,-t` lists every input file with its path.
 
-**Replay.** `tp5 Makefile:`, `tp5/Makefile`, `./cep.sh check tp5 build`.
+**Replay.** `tp5 Makefile: build crt.o`, `tp5/Makefile`, `./cep.sh check tp5 build`.
 
 **Takeaway.** "Works after I built something else first" means a missing
 dependency.
@@ -662,7 +671,7 @@ No input those programs get tells the two apart. Their bounds are constants (10
 and 30), and `n` is 9 and 14. With `n >= 2^31`, though, the signed `ble` took
 `n` for a negative number and returned 1, where the C recurses.
 
-**Replay.** `tp2 val_binaire:`, `tp2/fct_val_binaire.s`,
+**Replay.** `tp2 val_binaire: lbu for the uint8_t`, `tp2/fct_val_binaire.s`,
 `./cep.sh check tp2 edge`.
 
 **Takeaway.** The C type decides the instruction. Carry each variable's type
@@ -714,7 +723,8 @@ list.
     bltz t0, even        # un impair négatif va dans l2, comme en C
 ```
 
-**Replay.** `tp3 decoupe_liste:`, `tp3/fct_decoupe_liste.s`,
+**Replay.** `tp3 decoupe_liste: put negative odd values`,
+`tp3/fct_decoupe_liste.s`,
 `./cep.sh check tp3 edge`.
 
 **Takeaway.** Negative numbers are where C's arithmetic and the obvious bit
