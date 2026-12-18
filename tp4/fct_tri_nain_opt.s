@@ -28,12 +28,13 @@ void tri_nain(int32_t tab[], uint32_t taille)
 Fonction :
     tri_nain_opt : feuille
 Contexte :
-    tab          : registre a0
-    taille       : registre a1
-    i            : registre t0  ; pile *(sp+0)
-    addr         : registre t1  ; pile *(sp+4)
-    val_i        : registre t2  ; pile *(sp+8)
-    val_i_plus_1 : registre t3  ; pile *(sp+12)
+    tab            : registre a0
+    taille         : registre a1
+    i              : registre t0
+    addr           : registre t1  # &tab[i]
+    val_i          : registre t2
+    val_i_plus_1   : registre t3
+    taille_moins_1 : registre t4  # feuille sans pile : rien en *(sp+n)
 FIN DU CONTEXTE */
 
 tri_nain_opt:

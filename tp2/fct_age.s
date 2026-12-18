@@ -18,7 +18,7 @@ Contexte : # contexte imposé
     age              : pile *(sp+0)  # de type uint32_t
 FIN DU CONTEXTE */
 age:
-    # allocation de 4 octets dans le tas pour age
+    # allocation de 4 octets dans la pile pour age
     addi sp, sp, -4      
 age_fin_prologue:
     # C: uint32_t age; 

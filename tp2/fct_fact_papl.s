@@ -19,12 +19,12 @@ uint32_t fact_papl(uint32_t n)
     Fonction :
         fact_papl :  non feuille
     Contexte :
-        n  : registre a0 ; pile *(sp+0)
-        ra : pile *(sp+12)
-        tmp : pile *(sp+4)  
+        n   : registre a0 ; pile *(sp+0)
+        ra  : pile *(sp+12)
+        tmp : registres t2 / t3 ; pile *(sp+4) / *(sp+8)  # uint64_t : bas / haut
     FIN DU CONTEXTE */
 fact_papl:
-    # allocatiion de 16 octets pour n, tmp , and ra 
+    # allocation de 16 octets pour n, tmp (2 mots) et ra
     addi sp, sp, -16      
     sw a0, 0(sp)          
     sw ra, 12(sp)         
