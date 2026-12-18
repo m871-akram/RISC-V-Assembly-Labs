@@ -1,0 +1,4 @@
+# The image COPYs nothing from the project, so send Docker no build context.
+# Without this file the legacy builder uploads the whole project, including
+# the 1.5 GB riscv32-cep/ toolchain, on every `./cep.sh build`.
+*
