@@ -51,6 +51,8 @@ colima start --vm-type=vz --vz-rosetta
 ```
 An existing Colima VM keeps its settings. If `~/.colima/default/colima.yaml` has `vmType: vz`, set `rosetta: true` there, then run `colima stop && colima start`.
 
+Keep the project under your home directory: by default Colima shares only `$HOME` with its VM. Anywhere else (in `/tmp`, say), the container sees an empty folder and `./cep.sh` fails with `exec: "../common/verif_etud.sh": stat ../common/verif_etud.sh: no such file or directory`.
+
 **2. Download the CEP toolchain** (681 MB, 1.5 GB unpacked, hosted on [GitHub Releases](https://github.com/m871-akram/RISC-V-Assembly-Labs/releases/tag/v1.0-toolchain), excluded from git). `setup` checks the archive's SHA-256 before unpacking it:
 ```bash
 ./cep.sh setup
