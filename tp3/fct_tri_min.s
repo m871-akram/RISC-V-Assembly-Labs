@@ -28,6 +28,10 @@ void tri_min(int32_t tab[], uint32_t taille)
         j       : registre t1  # variable locale 
         ix_min  : registre t2  # variable locale 
         tmp     : registre t3  # variable locale
+        taille_moins_1 : registre t4  # borne de la boucle externe, sert jusqu'à la fin
+        val_j          : registre t6  # tab[j], pour la comparaison
+        val_ix_min     : registre t5 ; registre a2  # tab[ix_min] : comparaison (t5), échange (a2)
+        adr            : registre t5 ; registre t6  # adresses &tab[j], &tab[ix_min], &tab[i]
     FIN DU CONTEXTE */
 tri_min:
 tri_min_fin_prologue:
