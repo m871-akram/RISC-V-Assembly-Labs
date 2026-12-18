@@ -24,62 +24,58 @@ void tri_nain(int32_t tab[], uint32_t taille)
 Optimisations effectuées:
   - Partage des lectures mémoires et des calculs d'adresses
   - Calcul de taille - 1 en dehors de la boucle
-  - À compléter avec vos autres optimisations
-
-.text
-.globl tri_nain_superopt
+  - Plus d'indice i : un pointeur addr sur tab[i], comparé à l'adresse de
+    tab[taille - 1] calculée une seule fois (i > 0 devient addr != tab)
+  - Une seule lecture mémoire par pas : la valeur du voisin, déjà lue, reste
+    dans un registre (en avançant, tab[i+1] devient tab[i] ; en reculant,
+    l'élément échangé reste tab[i+1])
+  - Comparaison en bas de boucle : pas de saut inconditionnel pour avancer
+  - Après un échange en i == 0, tab[0] < tab[1] est sûr : on avance
+    directement, sans relire ni recomparer
+  - Feuille qui n'utilise que des registres t et a : rien à sauvegarder,
+    pas de pile (s0-s11 appartiennent à l'appelant, cf. bugbuster.md)
+*/
 
 /* DEBUT DU CONTEXTE
 Fonction :
     tri_nain_superopt : feuille
 Contexte :
-#   tab          : registre a0
-#   taille       : registre a1
-#   taille_moins_1 : registre s0
-#   i            : registre s1  ; pile *(sp+0)
-#   addr         : registre s2  ; pile *(sp+4)
-#   val_i        : registre s3
-#   val_i_plus_1 : registre s4
+    tab          : registre a0
+    taille       : registre a1
+    addr         : registre t0  # &tab[i], remplace i
+    dernier      : registre t1  # &tab[taille - 1]
+    val_i        : registre t2  # tab[i]
+    val_i_plus_1 : registre t3  # tab[i+1]
 FIN DU CONTEXTE */
 
 tri_nain_superopt:
-    addi    sp, sp, -8         
-    sw      s1, 0(sp)        
-    sw      s2, 4(sp)           
-tri_nain_superopt_fin_prologue:
+tri_nain_superopt_fin_prologue:         /* Prologue vide */
+    mv      t0, a0                      /* addr = &tab[0] */
+    addi    t1, a1, -1
+    slli    t1, t1, 2
+    add     t1, a0, t1                  /* dernier = &tab[taille - 1] */
+    bgeu    t0, t1, fin                 /* taille <= 1 : rien à trier */
+    lw      t2, 0(t0)                   /* val_i = tab[0] */
+    lw      t3, 4(t0)                   /* val_i_plus_1 = tab[1] */
+    j       compare
 
-    addi    s0, a1, -1          /* taille_moins_1 = taille - 1 (invariant) */
-    li      s1, 0               /* i = 0 */
-    mv      s2, a0              /* addr = tab (adresse de tab[0]) */
+avance:                                 /* i = i + 1 */
+    mv      t2, t3                      /* l'ancien tab[i+1] devient tab[i] */
+avance_sans_copie:                      /* val_i contient déjà le nouveau tab[i] */
+    addi    t0, t0, 4
+    bgeu    t0, t1, fin                 /* while (i < taille - 1) */
+    lw      t3, 4(t0)                   /* seule lecture : tab[i+1] */
+compare:
+    ble     t2, t3, avance              /* if (tab[i] > tab[i+1]) ... else i++ */
+echange:
+    sw      t3, 0(t0)                   /* tab[i] = tab[i+1] */
+    sw      t2, 4(t0)                   /* tab[i+1] = tmp */
+    beq     t0, a0, avance_sans_copie   /* i == 0 : val_i = tab[1], on avance */
+    addi    t0, t0, -4                  /* i = i - 1 */
+    lw      t2, 0(t0)                   /* seule lecture : tab[i] (tab[i+1] est dans t3) */
+    bgt     t2, t3, echange             /* if (tab[i] > tab[i+1]) */
+    j       avance
 
-loop:
-    bgeu    s1, s0, end        
-
-    /* 2 accès mémoire*/
-    lw      s3, 0(s2)        
-    lw      s4, 4(s2)          
-
-    /*  tab[i] > tab[i+1] */
-    ble     s3, s4, increment   
-
-    /* echange */
-    sw      s4, 0(s2)           /* tab[i] = val_i_plus_1 */
-    sw      s3, 4(s2)           /* tab[i+1] = val_i */
-
-    /* Reculer si i > 0 */
-    beqz    s1, loop            /* i == 0, boucler sans reculer */
-    addi    s1, s1, -1          /* i = i - 1 */
-    addi    s2, s2, -4          /* addr = addr - 4 */
-    j       loop                /* Retour à la boucle */
-
-increment:
-    addi    s1, s1, 1           /* i = i + 1 */
-    addi    s2, s2, 4           /* addr = addr + 4 */
-    j       loop                /* Retour à la boucle */
-
-end:
-tri_nain_superopt_debut_epilogue:
-    lw      s1, 0(sp)           
-    lw      s2, 4(sp)          
-    addi    sp, sp, 8           
-    ret                        
+fin:
+tri_nain_superopt_debut_epilogue:       /* Épilogue vide */
+    ret
