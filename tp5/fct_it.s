@@ -22,9 +22,17 @@ mon_vecteur:
     sw   t0, 0(sp)
     sw   t1, 4(sp)
     sw   t2, 8(sp)
-    /* lecture des boutons poussoirs pour acquitter l'interruption niveau périphérique */
-    li   t1, REG_PINS_ADDR
-    lw   t2, 0(t1)
+    /* lecture du registre claim : le PLIC nous confie l'interruption et rend
+       son numéro (2, les boutons) */
+    li   t1, PLIC_IRQ_CLAIM
+    lw   t0, 0(t1)
+    /* lecture des boutons poussoirs pour faire baisser l'interruption au
+       niveau du périphérique */
+    li   t2, REG_PINS_ADDR
+    lw   t2, 0(t2)
+    /* complete : réécrire ce numéro signale au PLIC la fin du traitement ;
+       sans cela, il ne transmet plus les interruptions des boutons */
+    sw   t0, 0(t1)
     /* blink = ~blink; */
     la   t1, blink
     lbu  t0, (t1)
