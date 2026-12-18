@@ -32,7 +32,7 @@ fact_papl_fin_prologue:
     #  if (n <= 1)
     mv t0, a0             
     li t1, 1              
-    ble t0, t1, then      
+    bleu t0, t1, then         # n est un uint32_t : comparaison non signée
 
     #  else { uint64_t tmp = (uint64_t)n * fact_papl(n-1);
     addi a0, t0, -1       
@@ -47,7 +47,7 @@ fact_papl_fin_prologue:
 
     # if ((tmp >> 32) > 0)
     lw t3, 8(sp)          
-    bgtz t3, overflow     
+    bnez t3, overflow         # tmp >> 32 est non signé : > 0 veut dire != 0
 
     # return (uint32_t)tmp;
     lw a0, 4(sp)          

@@ -28,7 +28,7 @@ fact_fin_prologue:
     # if (n <= 1)
     mv t0, a0             
     li t1, 1              
-    ble t0, t1, then      
+    bleu t0, t1, then         # n est un uint32_t : comparaison non signée
 
     # else { return n * fact(n - 1); }
     addi a0, t0, -1       

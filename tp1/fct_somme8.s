@@ -39,7 +39,7 @@ somme8_fin_prologue:
 loop_start:
     # Condition: i <= 30
     li t3, 30             
-    bgt t0, t3, loop_end  
+    bgtu t0, t3, loop_end     # i est un uint8_t : comparaison non signée
 
     # res8 = res8 + i
     lbu t1, 0(t2)         

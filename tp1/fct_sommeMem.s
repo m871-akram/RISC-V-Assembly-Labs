@@ -36,7 +36,7 @@ sommeMem_fin_prologue:
 loop_start:
     # Condition: i <= 10
     li t3, 10             
-    bgt t0, t3, loop_end  
+    bgtu t0, t3, loop_end     # i est un uint32_t : comparaison non signée
 
     #  res = res + i
     lw t1, 0(t2)          
