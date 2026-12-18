@@ -289,7 +289,9 @@ The ISR check (`checks/isr_probe.s`) enters the handler the way a trap would:
 - it puts `0xA50000nn` in every register except `zero` and `sp`, `nn` being the
   register's number.
 
-After the handler's `mret`, the check compares all 32 registers.
+After the handler's `mret`, the check compares all 32 registers. It does this
+once for each button combination: `REG_PINS_ADDR` is moved to a RAM word that
+the test sets before each entry, so every path through the handler runs.
 
 **Fix.** The handler works with `t0`-`t2` only.
 

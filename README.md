@@ -320,7 +320,7 @@ in the container, or with `./cep.sh check <tp> [group...]`:
 | `sort` | tp3, tp4 | The sorts against `qsort`, on edge cases and 300 random arrays |
 | `edge` | tp2, tp3 | `val_binaire` with bytes >= 0x80, `decoupe_liste` with negative values, against their C versions |
 | `perf` | tp4 | `comparer_nains` under `-icount`, where time follows the instruction count: the super-optimised sort must beat the optimised one |
-| `isr` | tp5 | Each button handler, entered as a trap enters it, must give back every register |
+| `isr` | tp5 | Each button handler, entered as a trap enters it once for each button combination, must give back every register |
 | `btn` | tp5 | Button presses through the QEMU monitor: LED values, ticks, and one PLIC claim/complete per press, from QEMU's device trace |
 | `reveil` | tp5 | `reveil()` against a gdb-driven fake timer whose low word wraps between two reads |
 | `build` | tp5 | `make timer` on a clean tree gives a timer that ticks |

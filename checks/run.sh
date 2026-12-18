@@ -15,8 +15,9 @@
 #   perf   tp4: comparer_nains with enough RAM, under -icount (virtual time
 #          follows the instruction count), so the "optimised" sorts can be
 #          compared.
-#   isr    tp5: each button handler is entered the way a trap enters it;
-#          every register must be unchanged after mret.
+#   isr    tp5: each button handler is entered the way a trap enters it,
+#          once for each button combination (REG_PINS_ADDR moved to a RAM
+#          word); every register must be unchanged after mret.
 #   btn    tp5: the programs run with button presses sent through the QEMU
 #          monitor; QEMU's device-access trace shows the PLIC claim/complete
 #          and the LED values.
@@ -185,14 +186,25 @@ perf_check() {
 
 # ---------------------------------------------------------------- isr
 isr_check() {
-   local h=$1
-   retry make -s crt.o "fct_$h.o" || { build_failed "isr $h"; return; }
-   retry $CC $CFLAGS -c -o "$B/isr_main.o" "$CHECKS/isr_main.c" || { build_failed "isr $h"; return; }
-   retry $CC $ASFLAGS -o "$B/isr_probe.o" "$CHECKS/isr_probe.s" || { build_failed "isr $h"; return; }
-   retry $CC $LDFLAGS "$B/isr_main.o" "$B/isr_probe.o" "fct_$h.o" -o "$B/isr_$h" || { build_failed "isr $h"; return; }
-   run "isr_$h" "$B/isr_$h"
+   local h=$1 d=$B/isr_$1
+   mkdir -p "$d"
+   # The handler reads the buttons from a RAM word (0x90000, above all that
+   # cep.ld places, hence -m 1M) that isr_main.c sets before each probe, so
+   # every path through the handler runs.
+   cp "fct_$h.s" "$d/fct.s"
+   cat > "$d/cep_platform.h" << HDR
+#include "$PWD/cep_platform.h"
+#undef REG_PINS_ADDR
+#define REG_PINS_ADDR 0x90000
+HDR
+   retry make -s crt.o || { build_failed "isr $h"; return; }
+   retry $CC $ASFLAGS -o "$d/fct.o" "$d/fct.s" || { build_failed "isr $h"; return; }
+   retry $CC $CFLAGS -c -o "$d/isr_main.o" "$CHECKS/isr_main.c" || { build_failed "isr $h"; return; }
+   retry $CC $ASFLAGS -o "$d/isr_probe.o" "$CHECKS/isr_probe.s" || { build_failed "isr $h"; return; }
+   retry $CC $LDFLAGS "$d/isr_main.o" "$d/isr_probe.o" "$d/fct.o" -o "$d/isr" || { build_failed "isr $h"; return; }
+   run "isr_$h" "$d/isr" -m 1M
    if grep -aq '^ISR preserved all registers' "$B/isr_$h.out"; then
-      pass "isr $h: every register comes back after mret"
+      pass "isr $h: every register comes back after mret, for each button combination"
    else
       fail "isr $h: the handler changes registers it does not save"
       cat "$B/isr_$h.out" "$B/isr_$h.err" | head -6 | indent
