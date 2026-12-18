@@ -188,7 +188,7 @@ C'est tout bon vous pouvez ajouter vos fichiers test/EXO.sortie et fct_EXO.s ave
 
 **Terminal 1** - Start QEMU in debug mode:
 ```bash
-qemu-system-riscv32 -machine cep -nographic -bios none -s -S -kernel pgcd
+qemu-system-riscv32 -machine cep -nographic -bios none -m 512K -s -S -kernel pgcd
 ```
 (waits for debugger connection on port 1234)
 
