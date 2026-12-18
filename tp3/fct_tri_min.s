@@ -43,7 +43,7 @@ boucle_externe:
 boucle_interne:
     bgeu t1, a1, fin_interne  
 
-    # if (tab[j] <= tab[ix_min])  
+    # if (tab[j] < tab[ix_min])
     slli t5, t1, 2        
     add t5, a0, t5       
     lw t6, 0(t5)         
@@ -52,7 +52,7 @@ boucle_interne:
     add t5, a0, t5        
     lw t5, 0(t5)         
 
-    bgt t6, t5, skip      
+    bge t6, t5, skip      
     mv t2, t1            
 
 skip:
@@ -67,11 +67,11 @@ fin_interne:
     add t5, a0, t5        
     lw t3, 0(t5)          
 
-    # tab[i] = tab[ix_min];
+    # tab[i] = tab[ix_min];  (via a2 : t4 contient taille - 1, il sert encore)
     slli t6, t2, 2        
     add t6, a0, t6        
-    lw t4, 0(t6)          
-    sw t4, 0(t5)          
+    lw a2, 0(t6)          
+    sw a2, 0(t5)          
 
     # tab[ix_min] = tmp;
     sw t3, 0(t6)          
