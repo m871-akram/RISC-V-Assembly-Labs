@@ -1,6 +1,6 @@
 # RISC-V Assembly Learning Project (CEP Platform)
 
-Progressive assembly language labs for RISC-V (RV32I/M) targeting embedded CEP platform. Covers algorithms, data structures, recursion, optimization techniques, and interrupt handling.. This project pairs C implementations with hand-written RISC-V assembly, targeting a CEP - Custom Embedded Platform.
+Progressive assembly language labs for RISC-V (RV32IM) targeting embedded CEP platform. Covers algorithms, data structures, recursion, optimization techniques, and interrupt handling. This project pairs C implementations with hand-written RISC-V assembly, targeting a CEP - Custom Embedded Platform.
 
 
 
@@ -12,6 +12,7 @@ The project is organized into 5 progressive labs , each building on fundamental 
 - GCD (PGCD) using Euclid's algorithm
 - Array summation with different strategies
 - Multiplication algorithms (simple, Egyptian, native)
+- `invaders.c`: a demo that draws on the HDMI frame buffer
 
 ### tp2: Control Flow & Recursion
 - Conditional statements and branching
@@ -28,27 +29,29 @@ The project is organized into 5 progressive labs , each building on fundamental 
 - Binary search trees (BST)
 - Tail-call optimization
 - Performance comparison: naive → optimized → super-optimized
-- Loop unrolling and register optimization
+- Register and memory-access optimization (one load per step, pointer loops, no stack)
 
 ### tp5: Interrupts & Hardware
 - Timer-based interrupts (CLINT)
-- External interrupts (PLIC)
+- External interrupts (PLIC): claim, acknowledge the device, complete
 - LED and push-button I/O
-- HDMI frame buffer manipulation
+- A ticking timer driven by the push buttons: reset on any button (`timer_raz`) or on BTN0 only (`timer_raz_btn0`); reset, count up, count down or stop (`timer_papl`)
 
 ## Local Development (macOS / any machine)
 
-The CEP toolchain and QEMU are Linux x86-64 binaries not available via standard package managers. This repo includes a `Dockerfile` and `cep.sh` helper to run the full environment locally via Docker (works on Apple Silicon via Rosetta).
+The CEP toolchain and QEMU are Linux x86-64 binaries not available via standard package managers. This repo includes a `Dockerfile` and `cep.sh` helper to run the full environment locally via Docker. On Apple Silicon, Docker runs these x86-64 binaries through Rosetta 2 when Colima is started with `--vz-rosetta`; without Rosetta it falls back to QEMU emulation, which is much slower and makes the tools crash now and then (a rerun usually passes).
 
 ### One-time setup
 
 **1. Install Docker + Colima (macOS):**
 ```bash
 brew install docker colima
+softwareupdate --install-rosetta --agree-to-license   # Apple Silicon, once
 colima start --vm-type=vz --vz-rosetta
 ```
+An existing Colima VM keeps its settings. If `~/.colima/default/colima.yaml` has `vmType: vz`, set `rosetta: true` there, then run `colima stop && colima start`.
 
-**2. Download the CEP toolchain** (~1.5 GB, hosted on [GitHub Releases](https://github.com/m871-akram/Optimized-Algorithms-in-C-x86-Assembly/releases/tag/v1.0-toolchain), excluded from git):
+**2. Download the CEP toolchain** (681 MB, 1.5 GB unpacked, hosted on [GitHub Releases](https://github.com/m871-akram/RISC-V-Assembly-Labs/releases/tag/v1.0-toolchain), excluded from git). `setup` checks the archive's SHA-256 before unpacking it:
 ```bash
 ./cep.sh setup
 ```
@@ -74,6 +77,9 @@ scp -r <login>@ensipcetu.ensimag.fr:/matieres/3MMCEP/riscv32/ riscv32-cep/
 # Run all tests for a lab
 ./cep.sh test tp1
 
+# Run the regression checks for a lab (see "Regression checks" below)
+./cep.sh check tp1
+
 # Open an interactive shell in a lab
 ./cep.sh shell tp1
 ```
@@ -81,13 +87,18 @@ scp -r <login>@ensipcetu.ensimag.fr:/matieres/3MMCEP/riscv32/ riscv32-cep/
 Inside a shell, the standard commands still work:
 ```bash
 make pgcd
-qemu-system-riscv32 -machine cep -nographic -bios none -kernel pgcd
+qemu-system-riscv32 -machine cep -nographic -bios none -m 512K -kernel pgcd
 # Exit QEMU: Ctrl+A then X
 ../common/verif_etud.sh
 ```
 
-> The toolchain path defaults to `~/riscv32-cep/`. Override with:
+> The toolchain path defaults to `riscv32-cep/` in the project directory. Override with:
 > `CEP_TOOLCHAIN=/other/path ./cep.sh run tp1 pgcd`
+
+> QEMU gives the CEP board 32 KB of RAM (from `0x1000`) unless told otherwise, while
+> `common/cep.ld` lays programs out over 512 KB. `-m 512K` makes the two agree;
+> `./cep.sh run` passes it. Without it, `comparer_nains` (tp4) stops with
+> `Store access fault`.
 
 
 ### Prerequisites
@@ -135,7 +146,7 @@ This builds only the `pgcd` binary from `pgcd.c` + `fct_pgcd.s`.
 #### 4. **Run the Binary in QEMU**
 
 ```bash
-qemu-system-riscv32 -machine cep -nographic -bios none -kernel pgcd
+qemu-system-riscv32 -machine cep -nographic -bios none -m 512K -kernel pgcd
 ```
 
 **Expected output**:
@@ -159,11 +170,16 @@ This script:
 - Compares output with expected results in `test/<name>.sortie`
 - Reports pass/fail status with colored output
 
-**Expected output**:
+**Expected output** (for each exercise, then a summary):
 ```
-pgcd................OK
-somme...............OK
-mult_egypt..........OK
+=====  Analyse de pgcd  =====
+Vérification de la syntaxe du contexte : OK
+Vérification des étiquettes : OK
+La génération du binaire a bien réussi.
+Exécution de pgcd sans erreur.
+La sortie de pgcd est bien identique à test/pgcd.sortie.
+...
+C'est tout bon vous pouvez ajouter vos fichiers test/EXO.sortie et fct_EXO.s avec les EXO(s) :  pgcd somme ...
 ```
 
 #### 6. **Debug with GDB**
@@ -207,7 +223,7 @@ Removes: `.o` files, binaries, `.ctxt`, `.fun`, `.stxetd`, and `.sortie` files.
 | `Étiquette de la fonction X manquante` | Missing function label | Add `function_name:` label |
 | `Attention à l'étiquette X_fin_prologue` | Missing prologue label | Add `function_name_fin_prologue:` label |
 | `Les étiquettes dans votre fonction doivent être, dans l'ordre` | Wrong label order | Order: `function:` → `_fin_prologue:` → `_debut_epilogue:` → `ret` |
-| `access fault` (runtime) | Invalid memory access | Check memory alignment, verify addresses |
+| `access fault` (runtime) | Invalid memory access, or the program needs more than QEMU's default 32 KB of RAM | Check alignment and addresses; run QEMU with `-m 512K` |
 | `Illegal instruction` (runtime) | Invalid opcode or unimplemented instruction | Verify RISC-V syntax, check ISA extension requirements |
 
 
@@ -263,7 +279,7 @@ function_name_debut_epilogue:
 ### Compilation Flags
 
 - **ABI**: `-mabi=ilp32` (32-bit integers, longs, pointers)
-- **ISA**: `-march=rv32im` (M extension for multiply/divide)
+- **ISA**: `-march=rv32im_zicsr` (`ARCH` in `common/rules.mk`: M for multiply/divide, Zicsr for tp5's `csr*` instructions; the toolchain's own default, rv32gc, would add compressed and floating-point instructions)
 - **Standard**: `-std=c99` with `-Wall -Wextra`
 - **Linking**: `-nostartfiles -nostdlib -static -T cep.ld`
 
@@ -274,10 +290,10 @@ Memory-mapped I/O devices:
 | Device | Base Address | Description |
 |--------|--------------|-------------|
 | LEDs | `0x30000000` | Output display |
-| Push Buttons | `0x30000008` | Input polling/interrupts |
+| Pins (switches, push buttons) | `0x30000008` | Switches on bits 0-3, push buttons BTN0-BTN3 on bits 16-19; polling or interrupts (PLIC source 2) |
 | PLIC | `0x0c000000` | External interrupt controller |
 | CLINT | `0x02000000` | Timer and software interrupts |
-| Frame Buffer | `0x70000000` | HDMI video output (720p/1080p) |
+| Frame Buffer | `0x70000000` (control), `0x80000000` (VRAM) | HDMI video output (720p/1080p) |
 
 
 
@@ -289,6 +305,26 @@ The `verif_etud.sh` script automates testing:
 2. Runs binary in QEMU emulator
 3. Compares output with `test/<name>.sortie`
 4. Reports errors: "access fault", "Illegal instruction"
+
+### Regression checks
+
+`verif_etud.sh` runs each exercise once, on one input, and compares what it
+prints. `checks/run.sh` looks for what that cannot see. Run it from a lab directory
+in the container, or with `./cep.sh check <tp> [group...]`:
+
+| Group | Labs | What it checks |
+|-------|------|----------------|
+| `abi` | tp1-tp4 | Every call between C and assembly goes through a wrapper (`ld --wrap`) that checks `s0`-`s11` and `sp` come back unchanged and scrambles `t0`-`t6`/`a2`-`a7` on return; the output must not change |
+| `sort` | tp3, tp4 | The sorts against `qsort`, on edge cases and 300 random arrays |
+| `edge` | tp2, tp3 | `val_binaire` with bytes >= 0x80, `decoupe_liste` with negative values, against their C versions |
+| `perf` | tp4 | `comparer_nains`, timed in instructions (`-icount`): the super-optimised sort must beat the optimised one |
+| `isr` | tp5 | Each button handler, entered as a trap enters it, must give back every register |
+| `btn` | tp5 | Button presses through the QEMU monitor: LED values, ticks, and one PLIC claim/complete per press, from QEMU's device trace |
+| `reveil` | tp5 | `reveil()` against a gdb-driven fake timer whose low word wraps between two reads |
+| `build` | tp5 | `make timer` on a clean tree gives a timer that ticks |
+
+[bugbuster.md](bugbuster.md) tells the story of each bug these checks found: what
+went wrong, why the graded tests missed it, and the rule behind the fix.
 
 ### Test Status Badges
 
@@ -353,9 +389,11 @@ Niveau 3 :
 
 ## tp5
 
+> tp5 has no graded test (`test/*.sortie`): these badges stand for `./cep.sh check tp5`, the isr, btn, reveil and build checks.
+
 Niveau 1 :
-[![it](https://img.shields.io/badge/it-compiles-blue)](tp5/fct_it.s)
+[![it](https://img.shields.io/badge/it-checks%20passing-brightgreen)](tp5/fct_it.s)
 
 Niveau 2 :
-[![timer](https://img.shields.io/badge/timer-compiles-blue)](tp5/fct_timer.s)
+[![timer](https://img.shields.io/badge/timer-checks%20passing-brightgreen)](tp5/fct_timer.s)
 
