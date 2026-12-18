@@ -74,44 +74,48 @@ val_binaire_fin_prologue:
     slli t0, a7, 8       
     or a0, a0, t0         
 
-    # b7 (from stack)
-    lb t0, 0(sp)          
+    # b7 (pile) : les bi sont des uint8_t, lbu (sans extension de signe)
+    lbu t0, 0(sp)          
     slli t0, t0, 7        
     or a0, a0, t0         
 
     # b6
-    lb t0, 4(sp)          
+    lbu t0, 4(sp)          
     slli t0, t0, 6        
     or a0, a0, t0         
 
     # b5
-    lb t0, 8(sp)          
+    lbu t0, 8(sp)          
     slli t0, t0, 5        
     or a0, a0, t0         
 
     # b4
-    lb t0, 12(sp)         
+    lbu t0, 12(sp)         
     slli t0, t0, 4        
     or a0, a0, t0         
 
     # b3
-    lb t0, 16(sp)         
+    lbu t0, 16(sp)         
     slli t0, t0, 3        
     or a0, a0, t0         
 
     # b2
-    lb t0, 20(sp)         
+    lbu t0, 20(sp)         
     slli t0, t0, 2        
     or a0, a0, t0         
 
     # b1
-    lb t0, 24(sp)         
+    lbu t0, 24(sp)         
     slli t0, t0, 1        
     or a0, a0, t0         
 
     # b0
-    lb t0, 28(sp)         
+    lbu t0, 28(sp)         
     or a0, a0, t0         
 
+    # (uint16_t) : ne garder que les 16 bits de poids faible ; l'ABI veut un
+    # uint16_t rendu dans a0 étendu par des zéros sur 32 bits
+    slli a0, a0, 16
+    srli a0, a0, 16
 val_binaire_debut_epilogue:
     ret
