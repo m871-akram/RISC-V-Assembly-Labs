@@ -19,9 +19,9 @@ bool palin(const char *ch)
     Fonction :
         palin : non feuille
     Contexte :
-        ch    : registre a0  ; pile *(sp+0)
-        inf   : pile *(sp+4)
-        sup   : pile *(sp+8)
+        ch    : registre a0  ; pile *(sp+0) ; registre t2  # t2 : copie rechargée après strlen
+        inf   : pile *(sp+4) ; registre t0
+        sup   : pile *(sp+8) ; registre t1
         ra    : pile *(sp+12)
     FIN DU CONTEXTE */
 
@@ -36,8 +36,8 @@ palin_fin_prologue:
     # Initialisation
     li t0, 0 
     sw t0, 4(sp)            
-    mv t2, a0           
     jal strlen           
+    lw t2, 0(sp)          # ch : t2 n'est pas préservé par l'appel, on le recharge
     mv t1, a0             
     addi t1, t1, -1
     sw t1, 8(sp)      
