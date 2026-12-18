@@ -12,8 +12,9 @@
 #          arrays.
 #   edge   tp2, tp3: val_binaire with bytes >= 0x80, decoupe_liste with
 #          negative values, against their C versions.
-#   perf   tp4: comparer_nains with enough RAM, timed in instructions
-#          (-icount), so the "optimised" sorts can be compared.
+#   perf   tp4: comparer_nains with enough RAM, under -icount (virtual time
+#          follows the instruction count), so the "optimised" sorts can be
+#          compared.
 #   isr    tp5: each button handler is entered the way a trap enters it;
 #          every register must be unchanged after mret.
 #   btn    tp5: the programs run with button presses sent through the QEMU
@@ -162,7 +163,9 @@ perf_check() {
    local t
    retry make -s comparer_nains || { build_failed "perf comparer_nains"; return; }
    # 1 MiB of RAM (the 80 KB of arrays do not fit the default 32 KB);
-   # -icount: virtual time counts instructions, so runs are repeatable.
+   # -icount shift=0: one instruction per virtual nanosecond. comparer_nains
+   # prints ticks of the 10 MHz timer (it calls them "nsec"), so one tick is
+   # 100 instructions; the counts repeat to within a tick from run to run.
    timeout 600 $QEMU -m 1M -icount shift=0 -kernel comparer_nains > "$B/perf.out" 2> "$B/perf.err" < /dev/null
    rc=$?
    t=$(grep -a 'nsec' "$B/perf.out" | sed 's/.*: *//; s/ nsec\.//')
@@ -176,7 +179,7 @@ perf_check() {
    elif [ "$4" -ge "$3" ]; then
       fail "perf comparer_nains: super-optimised ($4) is not faster than optimised ($3)"
    else
-      pass "perf comparer_nains: nain $2, opt $3, superopt $4 (instructions x1 ns)"
+      pass "perf comparer_nains: nain $2, opt $3, superopt $4 timer ticks (100 instructions each)"
    fi
 }
 

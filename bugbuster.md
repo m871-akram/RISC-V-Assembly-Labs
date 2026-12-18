@@ -186,14 +186,16 @@ to save and no stack. It is also faster:
 - the neighbour already read stays in a register, so each step does one load;
 - the test sits at the bottom of the loop, so stepping forward needs no jump.
 
-The perf check runs `comparer_nains` under `-icount`, where time counts
-instructions and so is the same from run to run:
+The perf check runs `comparer_nains` under `-icount shift=0`, where virtual
+time advances one nanosecond per instruction. `comparer_nains` prints ticks of
+the 10 MHz timer (it calls them "nsec"), so one tick is 100 instructions. The
+counts repeat to within a tick from run to run.
 
-| Sort | Instructions |
-|------|-------------:|
-| tri_nain | 5,955,629 |
-| tri_nain_opt | 4,049,847 |
-| tri_nain_superopt | 2,620,631 |
+| Sort | Timer ticks | Instructions |
+|------|------------:|-------------:|
+| tri_nain | 5,955,629 | about 596 million |
+| tri_nain_opt | 4,049,847 | about 405 million |
+| tri_nain_superopt | 2,620,631 | about 262 million |
 
 **Replay.** `tp4 tri_nain_superopt:`, `tp4/fct_tri_nain_superopt.s`,
 `./cep.sh check tp4 abi sort perf`.
@@ -776,8 +778,9 @@ What found the bugs above, roughly in order of use.
   storm shows at once.
 - `-trace 'memory_region_ops_*'` logs every device access with its address and
   value: LED writes, PLIC claims and completes.
-- `-icount shift=0` makes virtual time count instructions, so timings repeat
-  exactly from run to run.
+- `-icount shift=0` makes virtual time advance one nanosecond per
+  instruction, so timings repeat from run to run, to within a timer tick. The
+  CEP timer runs at 10 MHz, so one tick is 100 instructions.
 
 **gdb**:
 

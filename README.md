@@ -319,7 +319,7 @@ in the container, or with `./cep.sh check <tp> [group...]`:
 | `abi` | tp1-tp4 | Every call between C and assembly goes through a wrapper (`ld --wrap`) that checks `s0`-`s11` and `sp` come back unchanged and scrambles `t0`-`t6`/`a2`-`a7` on return; the output must not change |
 | `sort` | tp3, tp4 | The sorts against `qsort`, on edge cases and 300 random arrays |
 | `edge` | tp2, tp3 | `val_binaire` with bytes >= 0x80, `decoupe_liste` with negative values, against their C versions |
-| `perf` | tp4 | `comparer_nains`, timed in instructions (`-icount`): the super-optimised sort must beat the optimised one |
+| `perf` | tp4 | `comparer_nains` under `-icount`, where time follows the instruction count: the super-optimised sort must beat the optimised one |
 | `isr` | tp5 | Each button handler, entered as a trap enters it, must give back every register |
 | `btn` | tp5 | Button presses through the QEMU monitor: LED values, ticks, and one PLIC claim/complete per press, from QEMU's device trace |
 | `reveil` | tp5 | `reveil()` against a gdb-driven fake timer whose low word wraps between two reads |
