@@ -3,10 +3,17 @@
     .globl reveil
 /* void reveil(uint32_t delta_t); */
 reveil:
-    # lire le timer actuel (64 bits à CLINT_TIMER_LOW / CLINT_TIMER_HI)
+    # lire le timer actuel (64 bits à CLINT_TIMER_LOW / CLINT_TIMER_HI).
+    # Sur 32 bits il faut deux lectures, et la partie basse peut déborder
+    # entre les deux : lire 0xffffffff puis la partie haute déjà incrémentée
+    # donne une date fausse de 2^32 tics (7 minutes). On lit haut, bas, puis
+    # haut à nouveau ; si la partie haute a changé, on recommence.
     li   t0, CLINT_TIMER_LOW
-    lw   t1, 0(t0)       # partie basse
+relire_timer:
     lw   t2, 4(t0)       # partie haute
+    lw   t1, 0(t0)       # partie basse
+    lw   t3, 4(t0)       # partie haute, relue
+    bne  t2, t3, relire_timer
 
     # ajouter delta_t (a0) à la partie basse, propager la retenue
     add  t1, t1, a0
@@ -32,7 +39,15 @@ gestion_interruptions:
     jal  mon_vecteur_horloge
     j    retour
 interruption_externe:
-    /* Pour plus tard : gestion des boutons poussoirs */
+    /* Bouton poussoir (rien d'autre à faire dans cet exercice) : prendre
+       l'interruption au PLIC (claim), lire les boutons, ce qui fait baisser
+       la ligne, puis rendre l'interruption (complete). Sans cela,
+       l'interruption reste levée et le traitant est rappelé sans fin. */
+    li   t1, PLIC_IRQ_CLAIM
+    lw   t0, 0(t1)
+    li   t2, REG_PINS_ADDR
+    lw   t2, 0(t2)
+    sw   t0, 0(t1)
 retour:
     lw   ra, 0(sp)
     addi sp, sp, 4
