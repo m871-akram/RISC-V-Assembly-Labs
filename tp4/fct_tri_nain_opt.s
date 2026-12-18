@@ -72,4 +72,3 @@ increment:
 end:
 tri_nain_opt_debut_epilogue:        /* Épilogue vide */
     ret
-    
