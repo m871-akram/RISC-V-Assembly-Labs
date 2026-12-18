@@ -10,6 +10,8 @@
 #          must match the unwrapped program's.
 #   sort   tp3, tp4: the sorts against qsort, on edge cases and 300 random
 #          arrays.
+#   edge   tp2, tp3: val_binaire with bytes >= 0x80, decoupe_liste with
+#          negative values, against their C versions.
 #   perf   tp4: comparer_nains with enough RAM, timed in instructions
 #          (-icount), so the "optimised" sorts can be compared.
 #   isr    tp5: each button handler is entered the way a trap enters it;
@@ -133,6 +135,26 @@ sort_check() {
       pass "sort $fn"
    fi
    grep -av '^group \|^checking \|^ALL OK\|^SOME FAILED' "$B/sort_$fn.out" | indent
+}
+
+# ---------------------------------------------------------------- edge
+# edge_check FN OBJ: checks/edge_FN.c compares FN with its C version on
+# inputs the lab's test never uses.
+edge_check() {
+   local fn=$1 obj=$2
+   retry make -s "$obj" || { build_failed "edge $fn"; return; }
+   retry $CC $CFLAGS -c -o "$B/edge_$fn.o" "$CHECKS/edge_$fn.c" || { build_failed "edge $fn"; return; }
+   retry $CC $LDFLAGS "$B/edge_$fn.o" "$obj" -o "$B/edge_$fn" || { build_failed "edge $fn"; return; }
+   run "edge_$fn" "$B/edge_$fn"
+   if grep -aq '^ALL OK' "$B/edge_$fn.out"; then
+      pass "edge $fn: same results as the C version ($(grep -a 'wrong$' "$B/edge_$fn.out"))"
+   elif [ $rc -eq 124 ]; then
+      fail "edge $fn: no result after 60 s"
+   else
+      fail "edge $fn: $(grep -a 'wrong$' "$B/edge_$fn.out")"
+      grep -aEv '^(ALL OK|SOME FAILED|.*wrong)$' "$B/edge_$fn.out" | head -8 | indent
+      grep -aE "$FAULTS" "$B/edge_$fn.err" | head -2 | indent
+   fi
 }
 
 # ---------------------------------------------------------------- perf
@@ -424,18 +446,23 @@ abi_all() {
    done
 }
 
-# Optional arguments name the groups to run (abi sort perf isr btn reveil build).
+# Optional arguments name the groups to run (abi sort edge perf isr btn reveil build).
 ONLY=" $* "
 want() { [ "$ONLY" = "  " ] || [[ "$ONLY" == *" $1 "* ]]; }
 
 echo "Checks for $LAB"
 case $LAB in
-   tp1|tp2)
+   tp1)
       want abi && abi_all
+      ;;
+   tp2)
+      want abi && abi_all
+      want edge && edge_check val_binaire fct_val_binaire.o
       ;;
    tp3)
       want abi && abi_all
       want sort && sort_check tri_min fct_tri_min.o
+      want edge && edge_check decoupe_liste fct_decoupe_liste.o
       ;;
    tp4)
       want abi && abi_all
