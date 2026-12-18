@@ -208,10 +208,19 @@ keys() {
    wait $pid 2> /dev/null
    return 0
 }
-# PLIC claim (read of the claim register giving irq 2), complete (write of 2),
-# and external interrupts taken (mcause 11)
-claims() { grep -c "memory_region_ops_read .* addr 0xc200004 value 0x2 " "$B/$1.trace"; }
-completes() { grep -c "memory_region_ops_write .* addr 0xc200004 value 0x2 " "$B/$1.trace"; }
+# Claim register accesses: "R W B" = claim reads, complete writes, and
+# completes that do not write back the value the last claim returned.
+# (In QEMU 7.0 the PLIC's pending bit follows the button line: a handler that
+# reads the buttons before claiming gets 0 from the claim. Both orders are
+# accepted; the complete must echo what the claim gave.)
+plic_acks() {
+   awk '/addr 0xc200004 value/ {
+           v = $0; sub(/.* value /, "", v); sub(/ .*/, "", v)
+           if ($0 ~ /memory_region_ops_read/) { r++; last = v } else { w++; if (v != last) b++ }
+        }
+        END { printf "%d %d %d", r, w, b }' "$B/$1.trace"
+}
+# external interrupts taken (mcause 11)
 ext_traps() { grep -c "riscv_trap .*cause:11," "$B/$1.trace"; }
 # LED values written, consecutive repeats removed
 leds() {
@@ -222,16 +231,21 @@ leds() {
 ticks() {
    grep -a 'Appel n' "$B/$1.out" | awk '/btns/ { printf "B "; next } { printf "%s ", $NF }'
 }
-# NAME PRESSES: one external interrupt, one claim, one complete per press
+# NAME PRESSES: one external interrupt per press, each claimed and completed
 acked() {
-   local c p x ok=0
-   c=$(claims "$1"); p=$(completes "$1"); x=$(ext_traps "$1")
+   local x ok=0
+   set -- "$1" "$2" $(plic_acks "$1")
+   x=$(ext_traps "$1")
    if [ "$x" -gt $(($2 * 2)) ]; then
       echo "interrupt storm: $x external interrupts for $2 button press(es)" | indent
       ok=1
    fi
-   if [ "$c" -ne "$2" ] || [ "$p" -ne "$2" ]; then
-      echo "PLIC: $c claim(s) and $p complete(s) for $2 button press(es)" | indent
+   if [ "$3" -lt "$2" ] || [ "$4" -lt "$2" ]; then
+      echo "PLIC: $3 claim(s) and $4 complete(s) for $2 button press(es)" | indent
+      ok=1
+   fi
+   if [ "$5" -ne 0 ]; then
+      echo "PLIC: $5 complete(s) write a value other than the one the claim returned" | indent
       ok=1
    fi
    return $ok
