@@ -71,3 +71,11 @@ riscv32-cep.tar.gz
 
 # OS
 .DS_Store
+
+# Built from common/parser/contexte.y and contexte.l (bison, flex, cc)
+# the first time verif_etud.sh runs
+common/parser/contexte
+common/parser/contexte.tab.[ch]
+common/parser/contexte.yy.c
+# Built from tp1/invaders.c (make invaders)
+tp1/invaders
