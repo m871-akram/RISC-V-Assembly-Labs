@@ -23,22 +23,35 @@ mon_vecteur:
     sw   t0, 0(sp)
     sw   t1, 4(sp)
     sw   t2, 8(sp)
-    /* lecture des boutons poussoirs pour acquitter l'interruption niveau périphérique */
-    li   t1, REG_PINS_ADDR
-    lw   t2, 0(t1)
+    /* lecture du registre claim : le PLIC nous confie l'interruption et rend
+       son numéro (2, les boutons) */
+    li   t1, PLIC_IRQ_CLAIM
+    lw   t0, 0(t1)
+    /* lecture des boutons poussoirs pour faire baisser l'interruption au
+       niveau du périphérique */
+    li   t2, REG_PINS_ADDR
+    lw   t2, 0(t2)
+    /* complete : réécrire ce numéro signale au PLIC la fin du traitement ;
+       sans cela, il ne transmet plus les interruptions des boutons */
+    sw   t0, 0(t1)
     /* lire blink */
     la   t1, blink
     lbu  t0, (t1)
-    /* BTN0 (bit 0) → incrémenter, BTN1 (bit 1) → décrémenter */
+    /* BTN0 → incrémenter, BTN1 → décrémenter, autres boutons → rien.
+       Les boutons poussoirs sont les bits 16 à 19 de REG_PINS (les bits 0 à
+       3 sont les interrupteurs). Seuls t0, t1 et t2 sont sauvegardés : le
+       traitant ne doit utiliser aucun autre registre. */
+    srli t2, t2, 16
     andi t2, t2, 0x3
-    andi t3, t2, 0x1
-    bnez t3, incrementer
-    addi t0, t0, -1
+    beqz t2, fin_traitant       /* ni BTN0 ni BTN1 */
+    andi t2, t2, 0x1
+    bnez t2, incrementer        /* BTN0 */
+    addi t0, t0, -1             /* BTN1 */
     j    fin_traitant
 incrementer:
     addi t0, t0, 1
 fin_traitant:
-    andi t0, t0, 0xF    /* garder sur 4 bits (8 LEDs) */
+    andi t0, t0, 0xF    /* garder sur 4 bits */
     sb   t0, (t1)
 
     /* écriture de blink sur les LED
