@@ -54,7 +54,7 @@ decoupe_liste_fin_prologue:
     addi t0, sp, 8        
     sw t0, 0(a2)          
 
-    # erifier si la liste est vide
+    # vérifier si la liste est vide
     beq a0, zero, fin  
 
 boucle:
@@ -62,8 +62,11 @@ boucle:
     lw t0, 0(a0)          
     andi t1, t0, 1        
     
-    # (val % 2 == 1)
+    # (val % 2 == 1) : en C, le reste a le signe du dividende (-3 % 2 vaut -1),
+    # le test n'est donc vrai que pour val impair ET positif ; un impair
+    # négatif va dans l2, avec les pairs
     beqz t1, even    
+    bltz t0, even
 
 odd:
     # (*l1)->suiv = l;
