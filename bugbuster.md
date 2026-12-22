@@ -3,10 +3,11 @@
 The bugs found in these labs, why the graded tests (`verif_etud.sh`) let them
 through, and the rule behind each fix.
 
-Each bug except number 9 was caught by a check in `checks/run.sh`. The check
-was written before the fix: it failed on the old code and passed on the fixed
-code. Bug 9 turned up when `comparer_nains` was run by hand. Every message
-quoted below is real output.
+Bugs 1 to 8, 10 and 11 were caught by a check in `checks/run.sh`. The check was
+written before the fix: it failed on the old code and passed on the fixed code.
+Bug 9 turned up when `comparer_nains` was run by hand. Bugs 12 to 15 were found
+in review. Of those, only 12 is fixed: 13 to 15 are still in the code, and each
+entry says why. Every message quoted below is real output.
 
 Each entry has the same parts: **symptom**, **root cause** (the code as it
 was), **rule**, **why the tests missed it**, **fix**, **replay** and
@@ -25,6 +26,10 @@ was), **rule**, **why the tests missed it**, **fix**, **replay** and
 | 9 | [32 KB of RAM for a 512 KB program](#9-32-kb-of-ram-for-a-512-kb-program) | QEMU, tp4 `comparer_nains` | The emulator must provide the memory the linker script assumes |
 | 10 | [Signed instructions on unsigned data](#10-signed-instructions-on-unsigned-data) | tp2 `val_binaire`, tp1/tp2 branches | Loads, branches and results follow the C type |
 | 11 | [C's `%` on negative numbers](#11-cs--on-negative-numbers) | tp3 `decoupe_liste` | Translate what the C does, not what it seems to mean |
+| 12 | [A check that never ran the code it checked](#12-a-check-that-never-ran-the-code-it-checked) | `checks/run.sh`, isr | Plant a bug, and see the check fail |
+| 13 | [A stack pointer that is not a multiple of 16](#13-a-stack-pointer-that-is-not-a-multiple-of-16) | tp5 `timer`, six others | Round frames up to a multiple of 16 |
+| 14 | [An unsigned length minus one](#14-an-unsigned-length-minus-one) | tp3 `palin` | Unsigned 0 - 1 is 2^32 - 1 |
+| 15 | [An assignment where a comparison was meant](#15-an-assignment-where-a-comparison-was-meant) | `common/ordre_etiquettes.awk` | Test the checker too |
 
 After the entries: [smaller things](#smaller-things-found-on-the-way), the
 [debugging toolkit](#debugging-toolkit) and a [pre-submit checklist](#pre-submit-checklist).
@@ -57,6 +62,8 @@ commands:
 - the start of the commit's subject (for `--grep`);
 - the file;
 - the check to run.
+
+Entries 12 to 15 give their own commands.
 
 ---
 
@@ -732,6 +739,276 @@ trick part ways: `%`, `/`, and `>>` on signed values.
 
 ---
 
+## 12. A check that never ran the code it checked
+
+**Symptom.** None, and that was the problem. The ISR check of entry 4 passed on
+a handler that loses `t3`, as long as the write came after the handler's first
+branch:
+
+```
+PASS isr it_incr_decr: every register comes back after mret
+```
+
+**Root cause.** The check entered the handler once, with no button pressed.
+`REG_PINS` read 0, so the handler left by its first branch:
+
+```asm
+    andi t2, t2, 0x3
+    beqz t2, fin_traitant       /* ni BTN0 ni BTN1 */
+    andi t3, t2, 0x1            # a planted bug: t3 is not saved
+    bnez t3, incrementer
+```
+
+Nothing after the `beqz` ever ran. The check had caught bug 4 only because the
+old handler wrote `t3` before any branch. The fix for bug 5 then added the
+`beqz`, and hid from the check the very lines it was written for.
+
+**Rule.** A check speaks only for the paths it runs. Once it passes, break the
+code on purpose in each branch, and see the check fail.
+
+**Why the tests missed it.** Nothing tests the checks. This one had failed on
+the old code and passed on the new, but the paths had changed in between.
+
+**Fix.** The check assembles the handler with `REG_PINS_ADDR` moved to a RAM
+word, and enters it once for each button combination. The planted bug now gives:
+
+```
+ISR changed x28 (t3): a500001c -> 00000001 (pins 00010000)
+ISR changed x28 (t3): a500001c -> 00000000 (pins 00020000)
+ISR changed x28 (t3): a500001c -> 00000001 (pins 00030000)
+```
+
+**Replay.** Plant the bug, then run the old check and the new one on it:
+
+```bash
+git status --short checks tp5/fct_it_incr_decr.s                       # nothing: no local changes
+perl -pi -e 's/andi t2, t2, 0x1$/andi t3, t2, 0x1/; s/bnez t2,/bnez t3,/' tp5/fct_it_incr_decr.s
+c=$(git log -1 --format=%h --grep='^checks: run the isr probe once')
+git restore --source="${c:?no commit matches}^" -- checks
+./cep.sh check tp5 isr                                                 # the old check passes
+git restore -- checks
+./cep.sh check tp5 isr                                                 # the new one fails
+git restore -- tp5/fct_it_incr_decr.s
+```
+
+**Takeaway.** A green check means "no failure on the paths taken". Plant a bug
+to find out which paths those are.
+
+---
+
+## 13. A stack pointer that is not a multiple of 16
+
+**Symptom.** None in the labs. But if the C handler called from
+`gestion_interruptions` passes a 64-bit variadic argument, the function that
+receives it reads the wrong value: `11111111_22222222` arrives as
+`22222222_00002488`.
+
+**Root cause.** In `fct_timer.s`, the frame is 4 bytes, just enough for `ra`:
+
+```asm
+gestion_interruptions:
+    addi sp, sp, -4 # Juste ra à sauver
+    sw   ra, 0(sp)
+    ...
+    jal  mon_vecteur_horloge
+```
+
+`sp` is a multiple of 16 on entry (`cep_excp.s` takes 64 bytes), so every C
+function called from here starts with `sp` 4 bytes below a multiple of 16.
+
+gcc relies on the alignment. It passes a 64-bit variadic argument in an
+even-numbered register and the next one, here `a2` and `a3`. The function that
+receives it saves `a1` to `a7` side by side on its stack. It then looks for the
+value at the first multiple of 8, starting from the place of `a1`:
+
+```asm
+    sw   a1, 52(sp)
+    sw   a2, 56(sp)
+    sw   a3, 60(sp)
+    ...
+    addi a5, a5, 7       # a5 was sp+52
+    andi a5, a5, -8
+```
+
+- With `sp` a multiple of 16, this gives `sp+56`: `a2` and `a3`.
+- With `sp` 4 bytes off, `sp+52` is already a multiple of 8: `a1` and `a2`. The
+  high half read is the value's low half, and the low half is whatever `a1`
+  held.
+
+**Rule.** The psABI wants `sp` to be a multiple of 16 at every call. A function
+that calls another takes 16, 32, 48... bytes, even if it only saves `ra`.
+
+The course sizes a frame as `(np+nv+nr)*4` bytes and does not round it up. So
+six other functions that make calls have the same fault: `hello` (4 bytes),
+`fact` (8), `fibo`, `affichage`, `abr_est_present` and `abr_vers_tab` (12).
+
+**Why the tests missed it.** The labs only pass 32-bit values to `printf`, and
+those are found at any multiple of 4. The ABI check compares `sp` before and
+after each call, but does not look at its alignment.
+
+**Fix.** Not applied: the 4-byte frame and the formula are the course's, and
+nothing in the labs goes wrong. The fix is `addi sp, sp, -16` and
+`addi sp, sp, 16`, as in `timer_raz`, `timer_raz_btn0` and `timer_papl`.
+
+**Replay.** Pass a 64-bit argument from the C handler, then correct the frame:
+
+```bash
+git status --short tp5/timer.c tp5/fct_timer.s     # nothing: no local changes
+git apply <<'EOF'
+--- a/tp5/timer.c
++++ b/tp5/timer.c
+@@ -63,3 +63,14 @@
++#include <stdarg.h>
++static void show(int n, ...)
++{
++   va_list ap;
++   va_start(ap, n);
++   uint64_t v = va_arg(ap, uint64_t);
++   va_end(ap);
++   printf("%08x_%08x\n", (unsigned)(v >> 32), (unsigned)v);
++}
++
+ void mon_vecteur_horloge(void)
+ {
++   show(1, 0x1111111122222222ull);
+    printf("Traitant d'interruption\ttimer : Appel n° %" PRIu32 "\n", param->tics);
+EOF
+./cep.sh run tp5 timer                             # 22222222_... at each tick; Ctrl-A then X quits
+perl -pi -e 's/sp, sp, -4 /sp, sp, -16 /; s/sp, sp, 4$/sp, sp, 16/' tp5/fct_timer.s
+./cep.sh run tp5 timer                             # 11111111_22222222
+git restore -- tp5/timer.c tp5/fct_timer.s
+```
+
+**Takeaway.** In a function that calls another, round the frame up to a multiple
+of 16.
+
+---
+
+## 14. An unsigned length minus one
+
+**Symptom.** For the empty string, `palin` answers "palindrome". The C it
+translates answers "not a palindrome".
+
+**Root cause.** Two mistakes that cancel out.
+
+First, in the C, `sup` is unsigned. For `""`, `strlen(ch) - 1` is not -1 but
+`0xffffffff`:
+
+```c
+    uint32_t inf, sup;
+    inf = 0;
+    sup = strlen(ch) - 1;
+    while (inf < sup && ch[inf] == ch[sup]) {
+```
+
+`0 < 0xffffffff` is true, so the C compares `ch[0]` with the byte just *before*
+the string. Unless that byte is 0 too, the loop stops there, and
+`inf >= sup` is false.
+
+Second, the assembly compares `inf` and `sup` with a signed branch:
+
+```asm
+    bge t0, t1, end_true        # line 48: sup is read as -1
+```
+
+`0 >= -1` is true, so it leaves at once with the right answer. Correcting only
+this branch (`bgeu`) would make the translation exact and the answer wrong.
+
+**Rule.** `n - 1` on an unsigned `n` is 2^32 - 1 when `n` is 0. Deal with 0
+first, or use a signed type. `taille - 1` in `tri_min` and `tri_nain` is the
+same trap: with 0 elements, their C runs off the end of the array.
+
+**Why the tests missed it.** None of `palin.c`'s six words is empty, and in this
+much RAM `""` is the only string for which `bge` and `bgeu` differ. The sweep of
+entry 10 missed this branch as well.
+
+**Fix.** Not applied: the C is the course's. With `int32_t inf, sup;` in the C,
+both answer "palindrome", and `bge` becomes the exact translation.
+
+**Replay.** Run the C next to the assembly, on an empty string that has an `x`
+just before it:
+
+```bash
+git status --short tp3/palin.c                     # nothing: no local changes
+git apply <<'EOF'
+--- a/tp3/palin.c
++++ b/tp3/palin.c
+@@ -16,3 +16,13 @@
++#include <string.h>
++static bool palin_c(const char *ch)
++{
++   uint32_t inf = 0, sup = strlen(ch) - 1;
++   while (inf < sup && ch[inf] == ch[sup]) { inf++; sup--; }
++   return inf >= sup;
++}
++
+ int main()
+ {
++   const char *vide = &"x"[1];
++   printf("C: %d, assembly: %d\n", palin_c(vide), palin(vide));
+    const char *mots[6] = { "level", "essayasse", "coloc", "barbe", "plumeau",
+EOF
+./cep.sh run tp3 palin                             # first line: C: 0, assembly: 1
+git restore -- tp3/palin.c
+```
+
+**Takeaway.** When the translation and the C disagree, either one can be wrong.
+Try the empty input on both.
+
+---
+
+## 15. An assignment where a comparison was meant
+
+**Symptom.** None on the labs' functions. But `common/ordre_etiquettes.awk`, the
+script that checks a function's labels, accepts a function with two `ret`. Its
+own message asks for *une unique instruction ret*.
+
+**Root cause.** `=` instead of `==`:
+
+```awk
+  if ($0 ~ debut_re){
+    if (debut=-1) debut=NR; else feuille = -2;      # line 13
+  }
+```
+
+`debut=-1` is an assignment, and its value, -1, counts as true. So the `else`
+never runs, and the last matching line wins. The tests on the prologue, the
+epilogue and `ret` have the same `=`.
+
+A branch that never runs also hides its own mistakes: this `else` sets
+`feuille`, which nothing reads, instead of `debut`.
+
+**Rule.** In awk as in C, `=` inside a condition assigns. Tools can see it:
+
+- `gcc -Wall`: `suggest parentheses around assignment used as truth value`;
+- `gawk --lint`: `assignment used in conditional context`.
+
+**Why the tests missed it.** This script is the test, and nothing tests it. It
+does no harm in the labs, because the same mistakes are caught elsewhere:
+
+- `rules.mk` cuts each function at its first `ret`. After an early `ret`, the
+  epilogue's label is missing, and the script does report that.
+- The assembler refuses a label defined at two different addresses.
+
+**Fix.** Not applied: the file is the course's, and correcting it alone would
+reject tp5's `timer`. `rules.mk` extracts a function from the first line that
+matches `timer:`, and `relire_timer:` matches too. So `timer.fun` starts in the
+middle of `reveil`, and holds two `ret`.
+
+**Replay.** Nothing in the repo changes:
+
+```bash
+printf 'f:\nf_fin_prologue:\nret\nf_debut_epilogue:\nret\n' > /tmp/two_ret
+awk -f common/ordre_etiquettes.awk -v fonction=f /tmp/two_ret; echo "exit $?"    # exit 0: accepted
+sed 's/=-1)/==-1)/' common/ordre_etiquettes.awk > /tmp/fixed.awk
+awk -f /tmp/fixed.awk -v fonction=f /tmp/two_ret; echo "exit $?"                 # a message, exit 1
+```
+
+**Takeaway.** Before trusting what a checker accepts, give it something it must
+refuse.
+
+---
+
 ## Smaller things found on the way
 
 - **Context blocks that did not match the code.**
@@ -763,7 +1040,13 @@ trick part ways: `%`, `/`, and `>>` on signed values.
 - **Emulation.** On Apple Silicon without Rosetta, Docker runs the x86-64
   toolchain under QEMU user emulation. There, a tool now and then crashes for no
   reason, and a rerun passes. This is why `checks/run.sh` retries, and why the
-  README recommends Rosetta.
+  README recommends Rosetta. A crash can also leave a 1.8 MB `core` file in the
+  lab's directory. Git does not ignore it: delete it before `git add`.
+- **A redirect empties its file first.** The first version of the replay recipe
+  above used `git show "$c^:$f" > "$f"`. The shell empties `$f` before git even
+  starts. With a typo in the pattern, `$c` was empty, git printed nothing and
+  exited 0, and the check then failed on an empty file: a replay of nothing.
+  `git restore --source` writes the file only once it has found the old one.
 
 ## Debugging toolkit
 
@@ -817,6 +1100,8 @@ check wraps every function the assembly defines or calls.
       register holds two live values at once.
 - [ ] Each s-register written is saved in the prologue and restored in the
       epilogue, and `sp` comes back to its value at entry.
+- [ ] In a function that calls another, the frame is a multiple of 16 bytes
+      (unless the exercise imposes it).
 - [ ] After each `jal`/`call`, no t- or a-register is assumed to have survived.
 - [ ] Interrupt handler:
   - [ ] it saves every register it writes, t- and a-registers included;
@@ -825,7 +1110,9 @@ check wraps every function the assembly defines or calls.
 - [ ] Loads, branches and returned values follow the C types (`lbu`/`lhu`,
       `bltu`/`bgeu`, zero extension of unsigned results).
 - [ ] The translation keeps C's meaning on negative values (`%`, `/`, `>>`).
+- [ ] The empty case was tried: 0 elements, an empty string, a NULL list.
 - [ ] 64-bit counters are read high, low, high again.
 - [ ] `make clean && make <target>` works.
 - [ ] The program runs with `-m 512K`.
 - [ ] `./cep.sh test tpN` and `./cep.sh check tpN` pass.
+- [ ] Each new check was seen to fail on a bug planted in each branch.
