@@ -1,3 +1,9 @@
+# Programs: in a lab directory, the files without an extension
+/tp*/*
+!/tp*/*.*
+!/tp*/*/
+!/tp*/Makefile
+
 # Compiled object files
 *.o
 *.out
@@ -12,54 +18,8 @@
 tp*/*.sortie
 tp*/*.err
 
-# tp1 executables
-tp1/pgcd
-tp1/somme
-tp1/somme8
-tp1/sommeMem
-tp1/mult_egypt
-tp1/mult_native
-tp1/mult_simple
-tp1/mult
-tp1/put
-
-# tp2 executables
-tp2/age
-tp2/fact
-tp2/hello
-tp2/affine
-tp2/fact_papl
-tp2/val_binaire
-tp2/pgcd
-tp2/mult
-tp2/fibo
-
-# tp3 executables
-tp3/taille_chaine
-tp3/inverse_chaine
-tp3/tri_min
-tp3/inverse_liste
-tp3/decoupe_liste
-tp3/palin
-tp3/struct
-tp3/double_rect
-
-# tp4 executables
-tp4/abr_est_present
-tp4/abr_vers_tab
-tp4/abr_est_present_tail_call
-tp4/tri_nain
-tp4/tri_nain_opt
-tp4/tri_nain_superopt
-tp4/comparer_nains
-
-# tp5 executables
-tp5/it
-tp5/timer
-tp5/it_incr_decr
-tp5/timer_raz
-tp5/timer_raz_btn0
-tp5/timer_papl
+# Left behind when a tool crashes under emulation
+core
 
 # CEP toolchain (1.5GB, not for git — hosted on GitHub Releases)
 riscv32-cep/
@@ -77,5 +37,3 @@ riscv32-cep.tar.gz
 common/parser/contexte
 common/parser/contexte.tab.[ch]
 common/parser/contexte.yy.c
-# Built from tp1/invaders.c (make invaders)
-tp1/invaders

@@ -8,10 +8,8 @@ include $(COMMON)/rules.mk
 
 pgcd: pgcd.o fct_pgcd.o
 
-fact: ASFLAGS += -march=rv32im
 fact: fact.o fct_fact.o fct_mult.o
 
-fact_papl: ASFLAGS += -march=rv32im
 fact_papl: fact_papl.o fct_fact_papl.o
 
 age: age.o fct_age.o

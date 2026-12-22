@@ -13,20 +13,12 @@ sommeMem: sommeMem.o fct_sommeMem.o
 
 somme8: somme8.o fct_somme8.o
 
-mult_simple: ASFLAGS += -march=rv32im
-mult_simple: CFLAGS += -march=rv32im
 mult_simple: mult_simple.o fct_mult_simple.o
 
-mult_egypt: ASFLAGS += -march=rv32im
-mult_egypt: CFLAGS += -march=rv32im
 mult_egypt: mult_egypt.o fct_mult_egypt.o
 
-mult_native: ASFLAGS += -march=rv32im
-mult_native: CFLAGS += -march=rv32im
 mult_native: mult_native.o fct_mult_native.o
 
-mult: ASFLAGS += -march=rv32im
-mult: CFLAGS += -march=rv32im
 mult: mult.o fct_mult_simple.o fct_mult_egypt.o fct_mult_native.o
 
 put_error : put.c
