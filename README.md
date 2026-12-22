@@ -10,14 +10,14 @@ The project is organized into 5 progressive labs , each building on fundamental 
 
 ### tp1: Basic Arithmetic & Algorithms
 - GCD (PGCD) using Euclid's algorithm
-- Array summation with different strategies
+- Sums of the first integers: result in a register (`somme`) or in memory (`sommeMem`), and on 8 bits (`somme8`)
 - Multiplication algorithms (simple, Egyptian, native)
 - `invaders.c`: a demo that draws on the HDMI frame buffer
 
 ### tp2: Control Flow & Recursion
 - Conditional statements and branching
 - Recursive functions (factorial, Fibonacci)
-- String manipulation basics
+- Calls to C functions, and arguments passed on the stack (`val_binaire` takes 16)
 
 ### tp3: Data Structures
 - String operations (length, reversal)
@@ -129,11 +129,11 @@ make
 ```
 
 This will:
-- Compile all `.c` files to `.o` object files
-- Assemble all `fct_*.s` files to `.o` object files
-- Validate assembly structure (label ordering, context blocks)
+- Compile each exercise's `.c` file to a `.o` object file
+- Assemble its `fct_*.s` file to a `.o` object file
 - Link C and assembly objects into executable binaries
-- Generate `.ctxt`, `.fun`, and `.stxetd` validation files
+
+It does not validate the assembly's structure (label ordering, context blocks): `verif_etud.sh` does, in step 5.
 
 **Expected output**: Binary files (`pgcd`, `somme`, `mult_egypt`, etc.) appear in the directory.
 
@@ -166,10 +166,10 @@ Press `Ctrl+A` then `X` to exit QEMU.
 ../common/verif_etud.sh
 ```
 
-This script:
-- Builds all exercises in the current lab
-- Runs each binary in QEMU
-- Compares output with expected results in `test/<name>.sortie`
+For each exercise that has a `test/<name>.sortie`, this script:
+- Validates the assembly's structure (label ordering, context block), through `.ctxt`, `.fun` and `.stxetd` files
+- Builds the binary and runs it in QEMU
+- Compares the output with `test/<name>.sortie`
 - Reports pass/fail status with colored output
 
 **Expected output** (for each exercise, then a summary):
@@ -186,13 +186,15 @@ C'est tout bon vous pouvez ajouter vos fichiers test/EXO.sortie et fct_EXO.s ave
 
 #### 6. **Debug with GDB**
 
-**Terminal 1** - Start QEMU in debug mode:
+Run QEMU and GDB in the same shell: each `./cep.sh shell` is its own container, and GDB cannot reach a QEMU started in another one.
+
+Start QEMU in debug mode, in the background:
 ```bash
-qemu-system-riscv32 -machine cep -nographic -bios none -m 512K -s -S -kernel pgcd
+qemu-system-riscv32 -machine cep -nographic -bios none -m 512K -s -S -kernel pgcd < /dev/null &
 ```
 (waits for debugger connection on port 1234)
 
-**Terminal 2** - Connect GDB:
+Connect GDB:
 ```bash
 riscv32-unknown-elf-gdb -ex "target remote :1234" pgcd
 
@@ -276,7 +278,7 @@ function_name_debut_epilogue:
 | `t0-t6`  | Temporary registers | No |
 | `s0-s11` | Saved registers | Yes (by callee) |
 | `sp`     | Stack pointer | Yes |
-| `ra`     | Return address | Yes (save before `call`) |
+| `ra`     | Return address | No (each `call` overwrites it: save it first) |
 
 ### Compilation Flags
 
@@ -325,8 +327,9 @@ in the container, or with `./cep.sh check <tp> [group...]`:
 | `reveil` | tp5 | `reveil()` against a gdb-driven fake timer whose low word wraps between two reads |
 | `build` | tp5 | `make timer` on a clean tree gives a timer that ticks |
 
-[bugbuster.md](bugbuster.md) tells the story of each bug these checks found: what
-went wrong, why the graded tests missed it, and the rule behind the fix.
+[bugbuster.md](bugbuster.md) tells the story of each bug found in these labs, most
+of them by these checks: what went wrong, why the graded tests missed it, and the
+rule behind the fix.
 
 ### Test Status Badges
 
