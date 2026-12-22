@@ -33,41 +33,40 @@ Contexte :
 FIN DU CONTEXTE */
 
 tri_nain:
-tri_nain_fin_prologue:          
+tri_nain_fin_prologue:
 
     li      t0, 0               /* i = 0 */
 
-boucle:
+while:
     /* Calcul de taille - 1 */
     addi    t1, a1, -1          /* t1 = taille - 1 */
-    bgeu    t0, t1, end         
+    bgeu    t0, t1, fin_while
 
     /* Calcul des adresse */
-    slli    t2, t0, 2          
-    add     t3, a0, t2          
-    addi    t5, t3, 4          
+    slli    t2, t0, 2
+    add     t3, a0, t2
+    addi    t5, t3, 4
 
     /* Charger pour comparaison */
-    lw      t4, 0(t3)           
-    lw      t6, 0(t5)           
-    ble     t4, t6, incremente   
+    lw      t4, 0(t3)
+    lw      t6, 0(t5)
+    ble     t4, t6, else
 
     /* Échange systématique */
     lw      t4, 0(t3)           /* tmp = tab[i] */
-    lw      t6, 0(t5)           
-    sw      t6, 0(t3)          
-    sw      t4, 0(t5)           
+    lw      t6, 0(t5)
+    sw      t6, 0(t3)
+    sw      t4, 0(t5)
 
     /* Si i > 0 */
-    beqz    t0, boucle            /* Si i == 0, boucler */
-    addi    t0, t0, -1          
-    j       boucle
+    beqz    t0, while             /* Si i == 0, boucler */
+    addi    t0, t0, -1
+    j       while
 
-incremente:
+else:
     addi    t0, t0, 1           /* i = i + 1 */
-    j       boucle
+    j       while
 
-end:
-tri_nain_debut_epilogue:        
+fin_while:
+tri_nain_debut_epilogue:
     ret
-

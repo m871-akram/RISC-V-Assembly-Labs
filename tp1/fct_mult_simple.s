@@ -27,38 +27,38 @@ FIN DU CONTEXTE */
 
 mult_simple:
 mult_simple_fin_prologue:
-    
-    la t3, x              
-    la t4, y              
-    la t5, res            
+
+    la t3, x
+    la t4, y
+    la t5, res
 
     # res = 0;
-    li t2, 0              
-    sw t2, 0(t5)          
+    li t2, 0
+    sw t2, 0(t5)
 
-    
-    lw t0, 0(t3)          
-    lw t1, 0(t4)          
 
-loop_start:
+    lw t0, 0(t3)
+    lw t1, 0(t4)
+
+while:
     # Condition: while (y != 0)
-    beq t1, zero, loop_end  
+    beq t1, zero, fin_while
 
     #  res = res + x
-    lw t2, 0(t5)          
-    add t2, t2, t0        
-    sw t2, 0(t5)         
+    lw t2, 0(t5)
+    add t2, t2, t0
+    sw t2, 0(t5)
 
     # y--;
-    addi t1, t1, -1       
-    sw t1, 0(t4)         
+    addi t1, t1, -1
+    sw t1, 0(t4)
 
-    j loop_start          
+    j while
 
-loop_end:
+fin_while:
     # return res;
-    lw t2, 0(t5)         
-    mv a0, t2             
+    lw t2, 0(t5)
+    mv a0, t2
 
 mult_simple_debut_epilogue:
     ret
@@ -66,5 +66,5 @@ mult_simple_debut_epilogue:
     .data
     .globl res
 res:
-    .word 0    
+    .word 0
 /* uint32_t res; */

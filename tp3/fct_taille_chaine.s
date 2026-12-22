@@ -15,27 +15,27 @@ uint32_t taille_chaine(const char *chaine)
     Fonction :
         taille_chaine : feuille
     Contexte :
-        chaine : registre a0  
-        taille : registre t0  # variable locale 
+        chaine : registre a0
+        taille : registre t0  # variable locale
     FIN DU CONTEXTE */
 taille_chaine:
 taille_chaine_fin_prologue:
     # uint32_t taille = 0;
-    li t0, 0              
+    li t0, 0
 
-loop:
+while:
     # while (chaine[taille] != '\0')
-    add t1, a0, t0        
-    lbu t2, 0(t1)         
-    beq t2, zero, end     
+    add t1, a0, t0
+    lbu t2, 0(t1)
+    beq t2, zero, fin_while
 
     # taille++;
-    addi t0, t0, 1       
-    j loop                
+    addi t0, t0, 1
+    j while
 
-end:
+fin_while:
     #  return taille;
-    mv a0, t0             
+    mv a0, t0
 
 taille_chaine_debut_epilogue:
     ret

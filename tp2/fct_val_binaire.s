@@ -42,76 +42,76 @@ val_binaire:
 val_binaire_fin_prologue:
     # return (b15 << 15) | ... | b0;
     # on commence par b15
-    slli t0, a0, 15       
-    mv a0, zero           
-    or a0, a0, t0               
+    slli t0, a0, 15
+    mv a0, zero
+    or a0, a0, t0
 
     # b14
-    slli t0, a1, 14       
-    or a0, a0, t0         
+    slli t0, a1, 14
+    or a0, a0, t0
 
     # b13
-    slli t0, a2, 13       
-    or a0, a0, t0         
+    slli t0, a2, 13
+    or a0, a0, t0
 
     # b12
-    slli t0, a3, 12       
-    or a0, a0, t0         
+    slli t0, a3, 12
+    or a0, a0, t0
 
     # b11
-    slli t0, a4, 11       
-    or a0, a0, t0         
+    slli t0, a4, 11
+    or a0, a0, t0
 
     # b10
-    slli t0, a5, 10       
-    or a0, a0, t0         
+    slli t0, a5, 10
+    or a0, a0, t0
 
     # b9
-    slli t0, a6, 9       
-    or a0, a0, t0         
+    slli t0, a6, 9
+    or a0, a0, t0
 
     # b8
-    slli t0, a7, 8       
-    or a0, a0, t0         
+    slli t0, a7, 8
+    or a0, a0, t0
 
     # b7 (pile) : les bi sont des uint8_t, lbu (sans extension de signe)
-    lbu t0, 0(sp)          
-    slli t0, t0, 7        
-    or a0, a0, t0         
+    lbu t0, 0(sp)
+    slli t0, t0, 7
+    or a0, a0, t0
 
     # b6
-    lbu t0, 4(sp)          
-    slli t0, t0, 6        
-    or a0, a0, t0         
+    lbu t0, 4(sp)
+    slli t0, t0, 6
+    or a0, a0, t0
 
     # b5
-    lbu t0, 8(sp)          
-    slli t0, t0, 5        
-    or a0, a0, t0         
+    lbu t0, 8(sp)
+    slli t0, t0, 5
+    or a0, a0, t0
 
     # b4
-    lbu t0, 12(sp)         
-    slli t0, t0, 4        
-    or a0, a0, t0         
+    lbu t0, 12(sp)
+    slli t0, t0, 4
+    or a0, a0, t0
 
     # b3
-    lbu t0, 16(sp)         
-    slli t0, t0, 3        
-    or a0, a0, t0         
+    lbu t0, 16(sp)
+    slli t0, t0, 3
+    or a0, a0, t0
 
     # b2
-    lbu t0, 20(sp)         
-    slli t0, t0, 2        
-    or a0, a0, t0         
+    lbu t0, 20(sp)
+    slli t0, t0, 2
+    or a0, a0, t0
 
     # b1
-    lbu t0, 24(sp)         
-    slli t0, t0, 1        
-    or a0, a0, t0         
+    lbu t0, 24(sp)
+    slli t0, t0, 1
+    or a0, a0, t0
 
     # b0
-    lbu t0, 28(sp)         
-    or a0, a0, t0         
+    lbu t0, 28(sp)
+    or a0, a0, t0
 
     # (uint16_t) : ne garder que les 16 bits de poids faible ; l'ABI veut un
     # uint16_t rendu dans a0 étendu par des zéros sur 32 bits

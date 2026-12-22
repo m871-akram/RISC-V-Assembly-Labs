@@ -19,39 +19,38 @@ void inverse_liste(struct cellule_t **l)
     Fonction :
         inverse_liste : feuille
     Contexte :
-        l      : registre a0  
-        res    : registre t0  # variable locale 
-        suiv   : registre t1  # variable locale 
+        l      : registre a0
+        res    : registre t0  # variable locale
+        suiv   : registre t1  # variable locale
     FIN DU CONTEXTE */
 inverse_liste:
 inverse_liste_fin_prologue:
     #  res = NULL;
-    li t0, 0              
+    li t0, 0
 
     # Charger *l
-    lw t2, 0(a0)          
-    beq t2, zero, fin    # Si *l == NULL ;  on termine 
+    lw t2, 0(a0)
+    beq t2, zero, fin    # Si *l == NULL ;  on termine
 
-boucle:
+while:
     #  suiv = (*l)->suiv;
-    lw t1, 4(t2)          
+    lw t1, 4(t2)
 
     #  (*l)->suiv = res;
-    sw t0, 4(t2)          
+    sw t0, 4(t2)
 
     #  res = *l;
-    mv t0, t2             
+    mv t0, t2
 
     # *l = suiv;
-    sw t1, 0(a0)          
+    sw t1, 0(a0)
 
     # Charger *l pour vérifier la condition
-    lw t2, 0(a0)          
-    bne t2, zero, boucle  # Si *l != NULL ; on boucle
+    lw t2, 0(a0)
+    bne t2, zero, while   # Si *l != NULL ; on boucle
 
 fin:
     #  *l = res;
-    sw t0, 0(a0)         
+    sw t0, 0(a0)
 inverse_liste_debut_epilogue:
     ret
-

@@ -19,38 +19,38 @@ void inverse_chaine(char *ptr, uint32_t taille)
     Fonction :
         inverse_chaine :  feuille
     Contexte :
-        ptr     : registre a0  
-        taille  : registre a1  
-        tmp     : registre t0 
-        dep     : registre t1  
+        ptr     : registre a0
+        taille  : registre a1
+        tmp     : registre t0
+        dep     : registre t1
     FIN DU CONTEXTE */
 inverse_chaine:
 inverse_chaine_fin_prologue:
     #  int32_t dep = taille - 1;
-    addi t1, a1, -1       
+    addi t1, a1, -1
 
-loop:
+while:
     #  while (dep > 0)
-    ble t1, zero, end     
+    ble t1, zero, fin_while
 
     #  tmp = *ptr;
-    lbu t0, 0(a0)         
+    lbu t0, 0(a0)
     #  *ptr = ptr[dep];
-    add t2, a0, t1        
-    lbu t3, 0(t2)         
-    sb t3, 0(a0)          
+    add t2, a0, t1
+    lbu t3, 0(t2)
+    sb t3, 0(a0)
 
     #  ptr[dep] = tmp;
-    sb t0, 0(t2)          
+    sb t0, 0(t2)
 
     #  dep = dep - 2;
-    addi t1, t1, -2       
+    addi t1, t1, -2
 
     #  ptr++;
-    addi a0, a0, 1        
-    j loop                
+    addi a0, a0, 1
+    j while
 
-end:
+fin_while:
 
 inverse_chaine_debut_epilogue:
     ret

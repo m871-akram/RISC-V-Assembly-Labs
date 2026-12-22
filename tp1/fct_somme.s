@@ -24,28 +24,28 @@ FIN DU CONTEXTE */
 somme:
 somme_fin_prologue:
     # uint32_t res = 0;
-    li t1, 0              
+    li t1, 0
 
     # for (i = 1; i <= 10; i++)
     # Initialisation: i = 1
-    li t0, 1             
+    li t0, 1
 
-loop_start:
+for:
     # Condition: i <= 10
-    li t2, 10             
-    bgtu t0, t2, loop_end     # i est un uint32_t : comparaison non signée
+    li t2, 10
+    bgtu t0, t2, fin_for      # i est un uint32_t : comparaison non signée
 
     # res = res + i
-    add t1, t1, t0        
+    add t1, t1, t0
 
     # Incrementer : i++
-    addi t0, t0, 1       
+    addi t0, t0, 1
 
-    j loop_start         
+    j for
 
-loop_end:
+fin_for:
     # return res;
-    mv a0, t1            
+    mv a0, t1
 
 somme_debut_epilogue:
     ret

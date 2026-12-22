@@ -19,17 +19,17 @@ Contexte : # contexte imposé
 FIN DU CONTEXTE */
 age:
     # allocation de 4 octets dans la pile pour age
-    addi sp, sp, -4      
+    addi sp, sp, -4
 age_fin_prologue:
-    # C: uint32_t age; 
+    # C: uint32_t age;
 
     # age = 2000 - annee_naissance;
     li t0, 2000
-    sub t0, t0, a0        
-    sw t0, 0(sp)          
+    sub t0, t0, a0
+    sw t0, 0(sp)
 
     # return age;
-    lw a0, 0(sp)          
+    lw a0, 0(sp)
 age_debut_epilogue:
-    addi sp, sp, 4        
+    addi sp, sp, 4
     ret

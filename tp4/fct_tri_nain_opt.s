@@ -44,31 +44,31 @@ tri_nain_opt_fin_prologue:          /* Prologue vide */
     mv      t1, a0                  /* addr = tab */
     addi    t4, a1, -1              /* t4 = taille - 1 */
 
-loop:
-    bgeu    t0, t4, end             /* Si i >= taille - 1, sortir */
+while:
+    bgeu    t0, t4, fin_while       /* Si i >= taille - 1, sortir */
 
     /* Deux accès mémoire */
     lw      t2, 0(t1)               /* val_i = tab[i] */
     lw      t3, 4(t1)               /* val_i_plus_1 = tab[i+1] */
 
     /* Comparaison : tab[i] > tab[i+1] */
-    ble     t2, t3, increment       /* Si val_i <= val_i_plus_1, avancer */
+    ble     t2, t3, else            /* Si val_i <= val_i_plus_1, avancer */
 
     /* Échange */
     sw      t3, 0(t1)               /* tab[i] = val_i_plus_1 */
     sw      t2, 4(t1)               /* tab[i+1] = val_i */
 
     /* Si i > 0 */
-    beqz    t0, loop                /* Si i == 0, boucler */
+    beqz    t0, while               /* Si i == 0, boucler */
     addi    t0, t0, -1              /* i = i - 1 */
     addi    t1, t1, -4              /* addr = addr - 4 */
-    j       loop
+    j       while
 
-increment:
+else:
     addi    t0, t0, 1               /* i = i + 1 */
     addi    t1, t1, 4               /* addr = addr + 4 */
-    j       loop
+    j       while
 
-end:
+fin_while:
 tri_nain_opt_debut_epilogue:        /* Épilogue vide */
     ret
