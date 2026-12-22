@@ -18,4 +18,3 @@ int main()
    printf("Fact(%" PRIu32 ") = %" PRIu32 "\n", n, fact_papl(n));
    return 0;
 }
-

@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <inttypes.h>
 
 // Déclaration de la fonction mult définie dans fct_mult.s

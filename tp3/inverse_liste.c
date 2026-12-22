@@ -66,7 +66,7 @@ int main(void)
    int32_t tableau[taille_tab];
    printf("** Test d'un tableau prévisible **\n");
    for (uint32_t i = 0; i < taille_tab - 1; i++) {
-      tableau[i] = i ;
+      tableau[i] = i;
    }
    tableau[taille_tab - 1] = -1;
    test(tableau);

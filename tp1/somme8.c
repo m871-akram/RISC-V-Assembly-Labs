@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <inttypes.h>
 
 extern uint8_t res8;

@@ -41,7 +41,7 @@ static void one(const uint8_t b[16])
 int main(void)
 {
    uint8_t b[16];
-   const uint8_t vals[] = {0x80, 0xFF, 0x7F, 0x02};
+   const uint8_t vals[] = { 0x80, 0xFF, 0x7F, 0x02 };
    for (unsigned v = 0; v < sizeof vals; v++)
       for (int pos = 0; pos < 16; pos++) {        /* one large byte at each place */
          for (int i = 0; i < 16; i++)

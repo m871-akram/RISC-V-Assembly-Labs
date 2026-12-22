@@ -1,12 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <inttypes.h>
 
 #define TAILLE 2500
-#define STR_M(s) #s
-#define STR(s) STR_M(s)
 
 int32_t tab[TAILLE];
 int32_t ref[TAILLE];

@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <inttypes.h>
 // Ces deux variables globales sont publiques, de manière à pouvoir être
 // utilisées dans le fichier assembleur fct_pgcd.s.

@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <inttypes.h>
 
 #define TAILLE 10000
@@ -30,12 +29,11 @@ int comp(const void *a, const void *b)
 }
 
 /* Adresse contenant une horloge temps-réel (rtc) */
-#define CLINT_TIMER   0x0200bff8
+#define CLINT_TIMER 0x0200bff8
 static uint64_t maintenant(void)
 {
    return *(volatile uint64_t *)CLINT_TIMER;
 }
-
 
 int main(void)
 {

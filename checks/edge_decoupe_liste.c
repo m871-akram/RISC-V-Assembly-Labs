@@ -100,9 +100,9 @@ static void one(const int32_t *v, int n)
 
 int main(void)
 {
-   const int32_t mixed[] = {-3, -2, -1, 0, 1, 2, 3};
-   const int32_t negative[] = {-7, -4, -9, -11, -2};
-   const int32_t extremes[] = {INT32_MIN, INT32_MAX, INT32_MIN + 1, -1, 1};
+   const int32_t mixed[] = { -3, -2, -1, 0, 1, 2, 3 };
+   const int32_t negative[] = { -7, -4, -9, -11, -2 };
+   const int32_t extremes[] = { INT32_MIN, INT32_MAX, INT32_MIN + 1, -1, 1 };
    int32_t v[N];
    one(mixed, 7);
    one(negative, 5);

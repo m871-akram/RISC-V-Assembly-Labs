@@ -1,7 +1,5 @@
 #include <stdio.h>
 #include <inttypes.h>
-#include <stdlib.h>
-#include <string.h>
 
 extern uint32_t taille_chaine(const char *);
 

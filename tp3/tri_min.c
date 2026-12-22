@@ -19,7 +19,7 @@ static void afficher_tab(int32_t tab[], uint32_t taille)
 
 int comp(const void *a, const void *b)
 {
-   return *(int32_t *) a - *(int32_t *) b;
+   return *(int32_t *)a - *(int32_t *)b;
 }
 
 int main(void)
@@ -64,7 +64,7 @@ int main(void)
       printf("Tableau trie par recherche du minimum : ");
       afficher_tab(tab, taille);
    }
-   if (memcmp(ref, tab, sizeof(int32_t)* taille) == 0) {
+   if (memcmp(ref, tab, sizeof(int32_t) * taille) == 0) {
       printf("Tri par recherche du minimum conforme\n");
    } else {
       printf("Erreur : le tri par recherche du minimum n'est pas correct !\n");

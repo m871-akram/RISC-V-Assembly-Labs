@@ -27,7 +27,7 @@ typedef struct state_t {
  * definition of functions' prototype
  * ---------------------------------------------------------------------------
  */
-int  read_pixel(int x, int y);
+int read_pixel(int x, int y);
 void write_pixel_scaling(int pixel, int x, int y);
 void clear_screen(uint32_t color);
 void initialize(void);

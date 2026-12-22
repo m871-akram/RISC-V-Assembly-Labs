@@ -4,23 +4,18 @@
 
 #include <stdint.h>
 
-#ifdef ENV_QEMU
-#include <string.h>
-#include <stdio.h>
-#endif
-
 /*
  * definition of macros
  * ---------------------------------------------------------------------------
  */
 #if 0 /* Inherit display resolution from cep_platform.h */
-#define DISPLAY_WIDTH  1920     /* display width resolution */
+#define DISPLAY_WIDTH 1920     /* display width resolution */
 #define DISPLAY_HEIGHT 1080     /* display height resolution */
 #endif
 #define N_OBJECTS 7             /* displayed objects (aliens, laser, spaceship) */
 
 // #SCALING
-#define DISPLAY_SCALE  4
+#define DISPLAY_SCALE 4
 
 #define MAX_X 39
 /*
@@ -29,8 +24,8 @@
  */
 
 /* definition of bitmap for each line in the 8x8 pattern */
-static uint32_t sprite_sship[8]  = { 0x00, 0x3c, 0x7e, 0xff, 0xff, 0xe7, 0xc3, 0xc3 };
-static uint32_t sprite_laser[8]  = { 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18 };
+static uint32_t sprite_sship[8] = { 0x00, 0x3c, 0x7e, 0xff, 0xff, 0xe7, 0xc3, 0xc3 };
+static uint32_t sprite_laser[8] = { 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18 };
 static uint32_t sprite_alien1[8] = { 0xc3, 0x3c, 0x5a, 0xff, 0xff, 0x81, 0x42, 0x24 };
 static uint32_t sprite_alien2[8] = { 0xc3, 0x3c, 0x5a, 0xff, 0xff, 0xa5, 0xa5, 0x5a };
 static uint32_t sprite_alien3[8] = { 0x42, 0x24, 0x3c, 0x5a, 0xff, 0xbd, 0x81, 0x42 };
@@ -40,33 +35,33 @@ static uint32_t sprite_alien5[8] = { 0x41, 0x22, 0x3e, 0x6b, 0x49, 0x7f, 0x3e, 0
 /* sprite objects */
 object_t object[N_OBJECTS] = {
    /* blue spaceship */
-   {1, 3, 1, 18, 21,  0, 0, sprite_sship,  0x0000FF, {[0 ... 7]={0}}, 0, 0},
+   { 1, 3, 1, 18, 21, 0, 0, sprite_sship, 0x0000FF, { [0 ... 7] = { 0 } }, 0, 0 },
    /* white laser */
-   {0, 1, 1, 18,  0,  0, 0, sprite_laser,  0xFFFFFF, {[0 ... 7]={0}}, 0, 0},
+   { 0, 1, 1, 18, 0, 0, 0, sprite_laser, 0xFFFFFF, { [0 ... 7] = { 0 } }, 0, 0 },
    /* green alien */
-   {1, 4, 1, 10,  0, -1, 0, sprite_alien1, 0x00FF00, {[0 ... 7]={0}}, 0, 0},
+   { 1, 4, 1, 10, 0, -1, 0, sprite_alien1, 0x00FF00, { [0 ... 7] = { 0 } }, 0, 0 },
    /* red alien */
-   {1, 4, 1, 18,  0, -1, 0, sprite_alien2, 0xFF0000, {[0 ... 7]={0}}, 0, 0},
+   { 1, 4, 1, 18, 0, -1, 0, sprite_alien2, 0xFF0000, { [0 ... 7] = { 0 } }, 0, 0 },
    /* magenta alien */
-   {1, 4, 1, 26,  0, -1, 0, sprite_alien3, 0xFF00FF, {[0 ... 7]={0}}, 0, 0},
+   { 1, 4, 1, 26, 0, -1, 0, sprite_alien3, 0xFF00FF, { [0 ... 7] = { 0 } }, 0, 0 },
    /* yellow alien */
-   {1, 4, 1, 14,  2, -1, 0, sprite_alien4, 0xFFFF00, {[0 ... 7]={0}}, 0, 0},
+   { 1, 4, 1, 14, 2, -1, 0, sprite_alien4, 0xFFFF00, { [0 ... 7] = { 0 } }, 0, 0 },
    /* cyan alien */
-   {1, 4, 1, 22,  2, -1, 0, sprite_alien5, 0x00FFFF, {[0 ... 7]={0}}, 0, 0}
+   { 1, 4, 1, 22, 2, -1, 0, sprite_alien5, 0x00FFFF, { [0 ... 7] = { 0 } }, 0, 0 }
 };
 
 /* Tableau d'états pour la mécanique du jeu */
 state_t state[5] = {
-   {0, 1, 1},
-   {0, 1, 2},
-   {1, 0, 3},
-   {0, 1, 4},
-   {-1, 0, 1}
+   { 0, 1, 1 },
+   { 0, 1, 2 },
+   { 1, 0, 3 },
+   { 0, 1, 4 },
+   { -1, 0, 1 }
 };
 
 /* pointers to the peripherals base address */
 /* Video Memory */
-static volatile uint32_t *img = (volatile uint32_t *) VRAM_OFFSET;
+static volatile uint32_t *img = (volatile uint32_t *)VRAM_OFFSET;
 
 /*
  * main program
@@ -80,7 +75,7 @@ int main(void)
    uint32_t n_aliens;
    object_t *spaceship, *laser;
 
- init:
+init:
    /* initialization stage */
    push_state = 0;              /* no button pressed at beginning */
    led_state = 0;               /* initial value displayed on leds */
@@ -160,7 +155,6 @@ int main(void)
             object[i].dy = state[alien_state].dy;
          }
          alien_state = state[alien_state].next_state;
-
       }
 
       /* laser disappears when it reaches the screen top */
@@ -172,12 +166,10 @@ int main(void)
       /* manage push buttons */
       push_state = push_button_get();
       // if we won, press fire to restart
-      if ((n_aliens == 0)
-          && (push_state & 0x4)) {
+      if ((n_aliens == 0) && (push_state & 0x4)) {
          goto init;
       }
-      if ((spaceship->deadline == 1)
-          || (n_aliens == 0)) {
+      if ((spaceship->deadline == 1) || (n_aliens == 0)) {
          spaceship->dx = 0;
          if (push_state & 0x1)
             /* to the right */
@@ -232,13 +224,13 @@ void write_pixel_scaling(int pixel, int x, int y)
    }
 }
 
-void *memset_32b(volatile uint32_t * dest, uint32_t c, uint32_t n)
+void *memset_32b(volatile uint32_t *dest, uint32_t c, uint32_t n)
 {
    volatile uint32_t *p = dest;
    while (n-- > 0) {
-      *(volatile uint32_t *) dest++ = c;
+      *(volatile uint32_t *)dest++ = c;
    }
-   return (void *) p;
+   return (void *)p;
 }
 
 /* function to clear entire screen to the selected color */
@@ -318,7 +310,7 @@ void display_pattern(uint32_t pattern[8], int x, int y, uint32_t color)
 }
 
 /* function to display an 8x8 object (spaceship, laser or alien) */
-void display_sprite(object_t * object)
+void display_sprite(object_t *object)
 {
    int dx, dy;
 

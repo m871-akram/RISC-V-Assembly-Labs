@@ -49,7 +49,6 @@ static void test_presence(struct noeud_t *abr)
    puts("");
 }
 
-
 int main(void)
 {
    // deux arbres, un vide et un plein

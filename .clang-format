@@ -1,0 +1,15 @@
+# Style of the course's C files: 3 spaces, a function's brace on its own line,
+# spaces inside { } lists, long lines and trailing comments left as they are.
+# Needs clang-format 16 or later.
+BasedOnStyle: LLVM
+IndentWidth: 3
+BreakBeforeBraces: Linux
+Cpp11BracedListStyle: false
+ColumnLimit: 0
+SortIncludes: Never
+ReflowComments: false
+AlignTrailingComments:
+  Kind: Leave
+AllowShortBlocksOnASingleLine: Always
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Empty

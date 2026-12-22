@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <inttypes.h>
 
 extern uint32_t mult(uint32_t, uint32_t);

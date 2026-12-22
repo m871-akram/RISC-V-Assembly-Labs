@@ -10,7 +10,7 @@ static uint32_t mult_c(void);
 uint32_t x, y;
 
 typedef struct {
-   uint32_t(*func) ();
+   uint32_t (*func)();
    char *id;
 } my_mult;
 
@@ -23,10 +23,10 @@ enum mult_poly {
 };
 
 static my_mult mults[mult_nb] = {
-   {mult_c, "Res. attendu"},
-   {mult_simple, "Mult. simple"},
-   {mult_egypt, "Mult. egypt."},
-   {mult_native, "Mult. native"}
+   { mult_c, "Res. attendu" },
+   { mult_simple, "Mult. simple" },
+   { mult_egypt, "Mult. egypt." },
+   { mult_native, "Mult. native" }
 };
 
 static uint32_t mult_c(void)
@@ -46,13 +46,13 @@ static void test(uint32_t xi, uint32_t yi)
 }
 
 /* Adresse contenant une horloge temps-réel (rtc) */
-#define CLINT_TIMER   0x0200bff8
+#define CLINT_TIMER 0x0200bff8
 static uint64_t maintenant(void)
 {
-   return *(volatile uint64_t *) CLINT_TIMER;
+   return *(volatile uint64_t *)CLINT_TIMER;
 }
 
-static void test_perf(uint32_t cpt, my_mult * mult)
+static void test_perf(uint32_t cpt, my_mult *mult)
 {
    uint32_t prod;
    uint64_t temps = maintenant();
@@ -63,7 +63,7 @@ static void test_perf(uint32_t cpt, my_mult * mult)
    }
    temps = maintenant() - temps;
    printf("%s : %" PRIu32 " (temps d'execution : %u nanosecondes pour %" PRIu32 " iteration%s) \n",
-          mult->id, prod, (unsigned) temps, cpt, cpt > 1 ? "s" : "");
+          mult->id, prod, (unsigned)temps, cpt, cpt > 1 ? "s" : "");
 }
 
 static uint32_t acq(const char *nb)

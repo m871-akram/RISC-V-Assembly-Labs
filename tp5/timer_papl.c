@@ -7,7 +7,7 @@
 
 extern struct compteur {
    uint32_t tics;            /* valeur actuelle du compteur */
-   void     (*sens)(void);   /* pointeur de fonction de type void funcname(void) donnant le sens de comptage */
+   void (*sens)(void);   /* pointeur de fonction de type void funcname(void) donnant le sens de comptage */
 } *param;                    /* variable globale de type pointeur sur struct compteur */
 
 extern void reveil(uint32_t delta_t); /* À écrire en assembleur */
@@ -69,10 +69,10 @@ void mon_vecteur_horloge(void)
 int main(void)
 {
    /* Autorisation globale des interruptions dans mstatus */
-   __asm__("csrw mstatus, %0" :: "i"(MSTATUS_MIE));
+   __asm__("csrw mstatus, %0" ::"i"(MSTATUS_MIE));
    /* Prise en compte uniquement des interruptions "machine" externes et du timer "machine" dans mie */
    const uint32_t irq = (1 << IRQ_M_EXT) | (1 << IRQ_M_TMR);
-   __asm__("csrw mie, %0":: "r"(irq));
+   __asm__("csrw mie, %0" ::"r"(irq));
 
    /* Configuration du PLIC pour autoriser l'irq 2 (sur laquelle sont reliés les boutons) */
    *(volatile uint32_t *)PLIC_ENABLE = 1 << PLIC_IRQ_2;
@@ -82,7 +82,7 @@ int main(void)
    /* Configuration des boutons poussoirs en mode interruption */
    *(volatile uint32_t *)REG_PUSHBUTTON_CTL_ADDR = REG_PUSHBUTTON_MODE_INT;
 
-   struct compteur inst = {.tics = 0,.sens = incremente};
+   struct compteur inst = { .tics = 0, .sens = incremente };
    param = &inst;
 
    /* Démarrage du timer */

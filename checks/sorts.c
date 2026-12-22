@@ -66,8 +66,11 @@ static void end_group(const char *group, unsigned bad, unsigned count)
    total_bad += bad;
 }
 
-#define CASE(...) do { static const int32_t c_[] = {__VA_ARGS__}; \
-      one(g, ++k, c_, sizeof c_ / sizeof c_[0], &bad); } while (0)
+#define CASE(...)                                      \
+   do {                                                \
+      static const int32_t c_[] = { __VA_ARGS__ };     \
+      one(g, ++k, c_, sizeof c_ / sizeof c_[0], &bad); \
+   } while (0)
 
 static void edge_cases(void)
 {
