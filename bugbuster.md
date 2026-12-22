@@ -126,7 +126,7 @@ sort check (`checks/sorts.c`) compares the result with `qsort` on:
     sw a2, 0(t5)
 ```
 
-The comparison is now the C's strict `<` (`bge t6, t5, skip`). The old `bgt`
+The comparison is now the C's strict `<` (`bge t6, t5, fin_if`). The old `bgt`
 took `<=`, which only made equal values swap for nothing.
 
 **Replay.** `tp3 tri_min: keep taille-1`, `tp3/fct_tri_min.s`, `./cep.sh check tp3 sort`.
@@ -726,8 +726,8 @@ list.
 **Fix.**
 
 ```asm
-    beqz t1, even
-    bltz t0, even        # un impair négatif va dans l2, comme en C
+    beqz t1, else
+    bltz t0, else        # un impair négatif va dans l2, comme en C
 ```
 
 **Replay.** `tp3 decoupe_liste: put negative odd values`,
@@ -908,7 +908,7 @@ the string. Unless that byte is 0 too, the loop stops there, and
 Second, the assembly compares `inf` and `sup` with a signed branch:
 
 ```asm
-    bge t0, t1, end_true        # line 48: sup is read as -1
+    bge t0, t1, return_true     # line 48: sup is read as -1
 ```
 
 `0 >= -1` is true, so it leaves at once with the right answer. Correcting only
@@ -1041,7 +1041,7 @@ refuse.
   toolchain under QEMU user emulation. There, a tool now and then crashes for no
   reason, and a rerun passes. This is why `checks/run.sh` retries, and why the
   README recommends Rosetta. A crash can also leave a 1.8 MB `core` file in the
-  lab's directory. Git does not ignore it: delete it before `git add`.
+  lab's directory. Git ignores it.
 - **A redirect empties its file first.** The first version of the replay recipe
   above used `git show "$c^:$f" > "$f"`. The shell empties `$f` before git even
   starts. With a typo in the pattern, `$c` was empty, git printed nothing and
